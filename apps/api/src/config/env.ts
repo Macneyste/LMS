@@ -4,9 +4,11 @@ import { config as loadEnv } from "dotenv";
 import { z } from "zod";
 
 // apps/api/.env first, then the workspace root .env for anything missing.
+// Works from src/config (tsx) and from the dist bundle. Real environment
+// variables always win; dotenv never overrides them.
 const here = path.dirname(fileURLToPath(import.meta.url));
-loadEnv({ path: path.resolve(here, "../../.env"), quiet: true });
-loadEnv({ path: path.resolve(here, "../../../../.env"), quiet: true });
+const apiRoot = [path.resolve(here, "../.."), path.resolve(here, ".."), process.cwd()].find((dir) => path.basename(dir) === "api") ?? process.cwd();
+for (const file of new Set([path.join(apiRoot, ".env"), path.resolve(apiRoot, "../../.env")])) loadEnv({ path: file, quiet: true });
 
 const bool = z
   .enum(["true", "false", "1", "0", ""])
