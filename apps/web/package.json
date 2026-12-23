@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@date-fns/tz": "^1.5.0",
+    "@fontsource-variable/inter": "5.3.2",
     "@hookform/resolvers": "7.0.26",
     "@learnova/api-client": "1.0.0",
     "@learnova/constants": "1.0.0",
