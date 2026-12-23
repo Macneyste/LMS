@@ -228,6 +228,8 @@ export interface LiveClass {
   teacherName: string;
   recordingCount: number;
   participantCount: number;
+  /** Attendance records taken for the class. */
+  attendanceCount: number;
   isHost: boolean;
   canStart: boolean;
   canJoin: boolean;

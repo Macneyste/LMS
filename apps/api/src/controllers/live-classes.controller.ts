@@ -28,7 +28,7 @@ const r = createRoutes("/live-classes", "Live classes");
 const include = {
   course: { select: { id: true, title: true, code: true, color: true, icon: true } },
   teacher: { select: userSummarySelect },
-  _count: { select: { recordings: { where: { status: "PUBLISHED" } }, participants: true } },
+  _count: { select: { recordings: { where: { status: "PUBLISHED" } }, participants: true, attendance: true } },
 } satisfies Prisma.LiveClassInclude;
 
 type Row = Prisma.LiveClassGetPayload<{ include: typeof include }>;
@@ -57,6 +57,7 @@ function serialize(c: Row, user: AuthUser, extra: { attendance?: string | null; 
     teacherName: teacherLabel(c.teacher),
     recordingCount: c._count.recordings,
     participantCount: c._count.participants,
+    attendanceCount: c._count.attendance,
     isHost,
     canStart: isHost && c.status === "SCHEDULED" && startsIn <= EARLY_START_MINUTES && c.endTime.getTime() > now,
     canJoin: c.status === "LIVE",
