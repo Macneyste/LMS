@@ -1,0 +1,13 @@
+import { prisma } from "../src/lib/prisma";
+import { overallProgress, getStreak } from "../src/services/progress.service";
+import { gpaFor } from "../src/services/grades.service";
+import { attendanceSummary } from "../src/services/attendance.service";
+const u = await prisma.user.findUniqueOrThrow({ where: { email: "ananya.sharma@learnova.edu" } });
+console.log("progress", await overallProgress(u.id));
+const g = await gpaFor(u.id);
+console.log("gpa", g.gpa, g.label, g.courses.map((c) => `${c.code} ${c.gradePoints} ${c.gradeLetter}`).join(", "));
+console.log("attendance", await attendanceSummary({ studentId: u.id }));
+console.log("streak", await getStreak(u.id));
+const cp = await prisma.courseProgress.findMany({ where: { studentId: u.id }, include: { course: true } });
+console.log(cp.map((c) => `${c.course.code} ${c.progressPercentage}`).join(", "));
+await prisma.$disconnect();
