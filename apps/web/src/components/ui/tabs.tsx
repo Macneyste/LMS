@@ -13,7 +13,7 @@ export function TabLinks({ tabs, className, full }: { tabs: TabItem[]; className
   return (
     <nav
       aria-label="Tabs"
-      className={cn("inline-flex gap-1 rounded-[14px] border border-line bg-card p-1", full && "flex w-full", className)}
+      className={cn("inline-flex max-w-full gap-1 overflow-x-auto rounded-[14px] border border-line bg-card p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", full && "flex w-full", className)}
     >
       {tabs.map((tab) => (
         <Link
@@ -22,7 +22,7 @@ export function TabLinks({ tabs, className, full }: { tabs: TabItem[]; className
           preventScrollReset
           aria-current={tab.active ? "page" : undefined}
           className={cn(
-            "inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] px-4 text-[13px] font-semibold transition-colors",
+            "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] px-3 text-[13px] font-semibold transition-colors sm:px-4",
             full && "flex-1",
             tab.active ? "bg-primary text-white shadow-[0_6px_14px_-6px_rgb(108_92_231/0.7)]" : "text-muted hover:text-ink",
           )}
