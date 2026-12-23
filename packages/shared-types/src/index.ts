@@ -16,6 +16,20 @@ import type {
   UserStatus,
 } from "@learnova/constants";
 
+export type {
+  AttendanceStatus,
+  CourseStatus,
+  EnrollmentStatus,
+  LiveClassStatus,
+  NotificationType,
+  Priority,
+  Role,
+  StudyPlanKind,
+  StudyPlanStatus,
+  SubmissionStatus,
+  UserStatus,
+};
+
 export type ISODate = string;
 export type Tone = "primary" | "info" | "success" | "warning" | "danger";
 

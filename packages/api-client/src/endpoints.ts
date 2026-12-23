@@ -227,7 +227,7 @@ export function createEndpoints(http: Http) {
       signedUrl: (id: string, download = false) => http.get<{ url: string; expiresAt: string }>(`/files/${id}/url${qs({ download: download ? 1 : undefined })}`),
       remove: (id: string) => http.delete(`/files/${id}`),
     },
-    search: (q: string) => http.get<{ courses: T.CourseRef[]; assignments: { id: string; title: string; dueDate: string; course: { title: string; code: string } }[]; resources: { id: string; title: string; type: string }[]; people: T.UserSummary[] }>(`/search${qs({ q })}`),
+    search: (q: string, limit?: number) => http.get<{ courses: T.CourseRef[]; assignments: { id: string; title: string; dueDate: string; course: { title: string; code: string } }[]; resources: { id: string; title: string; type: string }[]; people: T.UserSummary[] }>(`/search${qs({ q, limit })}`),
   };
 }
 
