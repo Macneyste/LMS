@@ -21,5 +21,7 @@ export const routes: RouteObject[] = [
   { path: "attendance", ...page(attendance, "StaffAttendancePage") },
   { path: "attendance/:classId", ...page(attendance, "TakeAttendancePage") },
   { path: "grades", ...page(() => import("../staff/grades"), "StaffGradesPage") },
+  { path: "students", ...page(() => import("../staff/students"), "StaffStudentsPage") },
+  { path: "students/:studentId", ...page(() => import("../staff/students"), "StudentDetailPage") },
   ...sharedRoutes("TEACHER"),
 ];
