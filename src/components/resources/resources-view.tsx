@@ -11,7 +11,7 @@ import { DeleteResourceButton } from "./delete-resource-button";
 import { ResourceForm } from "./resource-form";
 import { ResourceIcon, resourceTypeLabel } from "./resource-icon";
 
-type Row = Resource & { course: { id: string; title: string } | null; uploader: { full_name: string } | null };
+type Row = Resource & { course: { id: string; title: string } | null };
 
 /** Shared resource library: students browse; teachers and admins also upload and delete. */
 export async function ResourcesView({
@@ -33,7 +33,7 @@ export async function ResourcesView({
   const selected = courses.some((c) => c.id === courseId) ? courseId : undefined;
   let request = supabase
     .from("resources")
-    .select("*, course:courses(id, title), uploader:profiles!resources_uploaded_by_fkey(full_name)")
+    .select("*, course:courses(id, title)")
     .order("created_at", { ascending: false })
     .limit(200);
   const scope = selected ? [selected] : courses.map((c) => c.id);
