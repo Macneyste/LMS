@@ -159,6 +159,7 @@ export interface LessonSummary {
   id: string;
   title: string;
   description?: string | null;
+  /** Seconds. */
   duration: number;
   position: number;
   published: boolean;
@@ -179,10 +180,11 @@ export interface CourseModule {
   lessons: LessonSummary[];
 }
 
-export interface CourseDetail extends Course {
+export interface CourseDetail extends Omit<Course, "progress"> {
   counts: { students: number; assignments: number; liveClasses: number; resources: number };
   modules: CourseModule[];
-  progress?: { progressPercentage: number; completedLessons: number; totalLessons: number; lastLessonId: string | null } & number;
+  /** Student view: the student's progress record for this course. */
+  progress?: { progressPercentage: number; completedLessons: number; totalLessons: number; lastLessonId: string | null } | null;
 }
 
 export interface LessonDetail extends LessonSummary {
