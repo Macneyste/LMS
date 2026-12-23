@@ -11,6 +11,7 @@ import {
   verifyEmailSchema,
   verifyResetCodeSchema,
 } from "@learnova/validation";
+import { PASSWORD_RULES } from "@learnova/constants";
 import { LogoMark } from "@/components/brand/logo";
 import { ButtonLink } from "@/components/ui/button";
 import { Field, Input, Toggle } from "@/components/ui/form";
@@ -77,7 +78,7 @@ function PasswordInput({ id, autoComplete, placeholder, ...rest }: React.Compone
   );
 }
 
-const PASSWORD_HINT = "At least 8 characters with upper and lower case letters, a number and a symbol.";
+const PASSWORD_HINT = `At least ${PASSWORD_RULES.minLength} characters, including letters and a number.`;
 
 const notices: Record<string, { ok: boolean; message: string }> = {
   "signed-out": { ok: true, message: "You have been signed out." },
