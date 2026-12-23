@@ -35,7 +35,7 @@ function StatusBadge({ status }: { status: string }) {
 
 export function ManagedCourseCard({ course, href }: { course: Course; href: string }) {
   const tone = toneOf(course.color);
-  const avg = course.studentCount ? (course.averageProgress ?? 0) : 0;
+  const avg = course.averageProgress ?? 0;
   return (
     <Link to={href} className="group flex flex-col rounded-card border border-line/70 bg-card p-5 shadow-card transition-shadow hover:shadow-pop">
       <div className="flex items-start justify-between gap-3">
@@ -366,7 +366,7 @@ export function CourseManagePage({ actions, aside }: { actions?: (course: Course
         const lessonCount = c.modules.reduce((s, m) => s + m.lessons.length, 0);
         const seconds = c.modules.reduce((s, m) => s + m.lessons.reduce((t, l) => t + l.duration, 0), 0);
         const tone = toneOf(c.color);
-        const avg = c.counts.students ? (c.averageProgress ?? 0) : 0;
+        const avg = c.averageProgress ?? 0;
         const stats = [
           { label: "Students", value: c.counts.students, icon: Users },
           { label: "Modules", value: c.modules.length, icon: Layers },

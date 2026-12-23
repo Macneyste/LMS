@@ -36,7 +36,7 @@ export function CourseCompletionCard({
         <ul className="mt-4 flex-1 space-y-4">
           {courses.slice(0, 5).map((c) => {
             const tone = toneOf(c.color);
-            const value = c.students ? c.averageProgress : 0;
+            const value = c.averageProgress;
             return (
               <li key={c.id}>
                 <Link to={`${basePath}/courses/${c.id}`} className="group flex items-center gap-3">
