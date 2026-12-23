@@ -10,7 +10,9 @@ import { cn } from "@/lib/utils";
 
 export function CourseStatusActions({ id, status }: { id: string; status: CourseStatus }) {
   const [pending, start] = useTransition();
-  const report = (r: { ok: boolean; message?: string }) => !r.ok && r.message && alert(r.message);
+  const report = (r: { ok: boolean; message?: string }): void => {
+    if (!r.ok && r.message) alert(r.message);
+  };
   return (
     <Dropdown
       label="Course actions"
