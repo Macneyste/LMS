@@ -1,0 +1,74 @@
+/*
+ * Learnova design tokens for Tailwind CSS v4.
+ * Generated from src/index.ts by hand; keep the two in step.
+ */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-primary: #6c5ce7;
+  --color-primary-600: #5b4bd8;
+  --color-primary-blue: #5146e5;
+  --color-primary-soft: #8b7cf6;
+  --color-primary-light: #f0eeff;
+  --color-primary-50: #f6f5ff;
+
+  --color-background: #f8f8ff;
+  --color-card: #ffffff;
+  --color-line: #eeeef6;
+  --color-line-strong: #e2e2ef;
+
+  --color-ink: #15152b;
+  --color-ink-soft: #3b3b55;
+  --color-muted: #858598;
+  --color-muted-light: #b4b4c4;
+
+  --color-success: #65c69a;
+  --color-success-600: #3fae7c;
+  --color-success-light: #eaf7f1;
+  --color-warning: #ffb65c;
+  --color-warning-600: #f29b2e;
+  --color-warning-light: #fff4e6;
+  --color-danger: #f16b7c;
+  --color-danger-600: #e04b5e;
+  --color-danger-light: #fdeef0;
+  --color-info: #6496f5;
+  --color-info-600: #4479e6;
+  --color-info-light: #edf3fe;
+
+  --color-night: #1c1553;
+  --color-night-2: #2d2280;
+
+  --radius-card: 1rem;
+  --radius-control: 0.625rem;
+
+  --shadow-card: 0 1px 2px rgb(21 21 43 / 0.03), 0 6px 24px -8px rgb(108 92 231 / 0.08);
+  --shadow-pop: 0 12px 40px -12px rgb(21 21 43 / 0.18);
+  --shadow-fab: 0 10px 24px -6px rgb(108 92 231 / 0.55);
+}
+
+@utility bg-brand-gradient {
+  background-image: linear-gradient(135deg, #8b7cf6 0%, #6c5ce7 48%, #5146e5 100%);
+}
+
+@utility bg-night-gradient {
+  background-image: radial-gradient(120% 80% at 50% 30%, #3a2c9a 0%, #2d2280 35%, #1c1553 100%);
+}
+
+@utility text-balance {
+  text-wrap: balance;
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 0px);
+}
+
+@utility pt-safe {
+  padding-top: max(env(safe-area-inset-top), 0px);
+}
