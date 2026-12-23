@@ -19,6 +19,7 @@ import { QueryState } from "@/components/ui/query-state";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { api, errorMessage } from "@/lib/api";
 import { formatDate, formatTime } from "@/lib/dates";
+import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/utils";
 import { useManagedCourses } from "./assignments";
 
@@ -44,9 +45,10 @@ export function StaffAttendancePage() {
   const today = useQuery({ queryKey: ["live-classes", "attendance", "today", selected], queryFn: () => api.liveClasses.list({ courseId: selected, scope: "today", pageSize: 20 }) });
   const past = useQuery({ queryKey: ["live-classes", "attendance", "past", selected], queryFn: () => api.liveClasses.list({ courseId: selected, scope: "past", pageSize: 40 }) });
 
+  const now = useNow();
   const seen = new Set<string>();
   const classes: LiveClass[] = [...[...(today.data?.data ?? [])].reverse(), ...(past.data?.data ?? [])].filter(
-    (c) => c.status !== "CANCELLED" && new Date(c.startTime).getTime() <= Date.now() + 15 * 60_000 && !seen.has(c.id) && Boolean(seen.add(c.id)),
+    (c) => c.status !== "CANCELLED" && new Date(c.startTime).getTime() <= now + 15 * 60_000 && !seen.has(c.id) && Boolean(seen.add(c.id)),
   );
 
   return (

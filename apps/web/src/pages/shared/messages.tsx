@@ -127,7 +127,6 @@ function Thread({ conversation, basePath }: { conversation: ConversationSummary;
     send.mutate({ body, attachmentFileIds: attachment ? [attachment.id] : undefined });
   };
 
-  let lastDay = "";
   const other = conversation.type === "DIRECT" ? conversation.participants.find((p) => p.id !== user.id) : null;
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -157,10 +156,9 @@ function Thread({ conversation, basePath }: { conversation: ConversationSummary;
         ) : null}
         {pages.isPending ? <PageLoader /> : null}
         {!pages.isPending && messages.length === 0 ? <p className="py-10 text-center text-sm text-muted">Say hello 👋</p> : null}
-        {messages.map((m) => {
+        {messages.map((m, i) => {
           const day = formatInZone(m.createdAt, "EEEE, d MMM", tz);
-          const showDay = day !== lastDay;
-          lastDay = day;
+          const showDay = i === 0 || formatInZone(messages[i - 1].createdAt, "EEEE, d MMM", tz) !== day;
           const read = m.readBy.some((r) => r.userId !== user.id);
           return (
             <div key={m.id}>

@@ -22,6 +22,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { TabLinks } from "@/components/ui/tabs";
 import { api, errorMessage, fieldErrors } from "@/lib/api";
 import { formatDateTime, isoToLocalInput, localInputToIso, relativeTime, shiftDateKey, todayKey } from "@/lib/dates";
+import { useNow } from "@/lib/use-now";
 import { cn, humanize, priorityStyle } from "@/lib/utils";
 
 const TABS = [
@@ -100,6 +101,7 @@ export function StaffAssignmentsPage() {
   const tab: Tab = TABS.find((t) => t.value === params.get("tab"))?.value ?? "upcoming";
   const course = params.get("course") ?? undefined;
   const base = `/${user.segment}/assignments`;
+  const now = useNow();
   const list = useQuery({ queryKey: ["assignments", "staff", course], queryFn: () => api.assignments.list({ courseId: course, pageSize: 100 }), select: (p) => p.data });
   const review = useQuery({ queryKey: ["submissions", "review", course], queryFn: () => api.submissions.list({ courseId: course, pageSize: 100 }) });
   const href = (extra: Record<string, string | undefined>) => {
@@ -161,7 +163,6 @@ export function StaffAssignmentsPage() {
       ) : (
         <QueryState query={list}>
           {(rows) => {
-            const now = Date.now();
             const shown =
               tab === "drafts"
                 ? rows.filter((a) => a.status === "DRAFT")

@@ -15,13 +15,11 @@ export function SearchInput({ className }: { className?: string }) {
   const [results, setResults] = useState<Suggestion[]>([]);
   const [open, setOpen] = useState(false);
   const wrapper = useRef<HTMLFormElement>(null);
+  const shown = query.trim().length >= 2 ? results : [];
 
   useEffect(() => {
     const term = query.trim();
-    if (term.length < 2) {
-      setResults([]);
-      return;
-    }
+    if (term.length < 2) return;
     let cancelled = false;
     const timer = setTimeout(async () => {
       try {
@@ -64,18 +62,18 @@ export function SearchInput({ className }: { className?: string }) {
         type="search"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        onFocus={() => results.length && setOpen(true)}
+        onFocus={() => shown.length && setOpen(true)}
         placeholder="Search for courses, classes..."
         aria-label="Search"
         className="h-11 w-full rounded-xl border border-line bg-card pl-11 pr-4 text-sm text-ink outline-none placeholder:text-muted-light focus:border-primary focus:ring-4 focus:ring-primary/10"
       />
       {open && query.trim().length >= 2 ? (
         <div className="absolute left-0 right-0 top-full z-40 mt-2 overflow-hidden rounded-xl border border-line bg-card shadow-pop">
-          {results.length === 0 ? (
+          {shown.length === 0 ? (
             <p className="px-4 py-3 text-xs text-muted">No matches for “{query.trim()}”.</p>
           ) : (
             <ul className="py-1">
-              {results.map((r) => (
+              {shown.map((r) => (
                 <li key={`${r.type}-${r.id}`}>
                   <Link
                     to={r.href}

@@ -5,6 +5,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { StatusDot } from "@/components/ui/badge";
 import { formatTime } from "@/lib/dates";
 import type { CourseRef, LiveClassStatus } from "@learnova/shared-types";
+import { useNow } from "@/lib/use-now";
 import { cn, shortTeacherName } from "@/lib/utils";
 
 export interface ScheduleItem {
@@ -33,7 +34,7 @@ export function ScheduleCard({
   title?: string;
   className?: string;
 }) {
-  const now = Date.now();
+  const now = useNow();
   return (
     <Card className={cn("flex flex-col p-5", className)}>
       <CardHeader title={title} icon={<CalendarDays />} action={<ViewAllLink href={viewAllHref} />} />
