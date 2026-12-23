@@ -64,3 +64,7 @@ legacy/**/node_modules/
 AGENTS.md
 CLAUDE.md
 .claude/
+
+# generated Prisma client
+apps/api/src/generated/
+apps/api/.data/
