@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Alert, Pressable, Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
@@ -86,7 +86,7 @@ function Detail({ a }: { a: Assignment }) {
         </Card>
       ) : null}
 
-      {a.canSubmit ? <SubmitForm a={a} /> : sub?.submittedAt ? <Muted className="text-center">{`Submitted ${formatDate(sub.submittedAt, me.timezone)}${sub.isLate ? " (late)" : ""}`}</Muted> : null}
+      {a.canSubmit ? <SubmitForm key={a.submission?.id ?? "new"} a={a} /> : sub?.submittedAt ? <Muted className="text-center">{`Submitted ${formatDate(sub.submittedAt, me.timezone)}${sub.isLate ? " (late)" : ""}`}</Muted> : null}
     </View>
   );
 }
@@ -115,11 +115,6 @@ function SubmitForm({ a }: { a: Assignment }) {
   const [files, setFiles] = useState<FileRef[]>(a.submission?.attachments ?? []);
   const [uploading, setUploading] = useState(false);
   const [status, setStatus] = useState<{ ok: boolean; message: string } | null>(null);
-
-  useEffect(() => {
-    setAnswer(a.submission?.answerText ?? "");
-    setFiles(a.submission?.attachments ?? []);
-  }, [a.submission?.id, a.submission?.answerText, a.submission?.attachments]);
 
   const attach = async () => {
     const picked = await pickDocuments(true);

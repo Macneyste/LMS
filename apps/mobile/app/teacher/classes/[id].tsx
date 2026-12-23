@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -24,19 +24,17 @@ export default function TakeAttendance() {
   const me = useMe();
   const qc = useQueryClient();
   const roster = useQuery({ queryKey: ["attendance", "roster", id], queryFn: () => api.attendance.roster(id) });
-  const [marks, setMarks] = useState<Record<string, AttendanceStatus>>({});
+  // Changes made on this screen, layered over what is already recorded.
+  const [edits, setEdits] = useState<Record<string, AttendanceStatus>>({});
   const [status, setStatus] = useState<{ ok: boolean; message: string } | null>(null);
-
-  useEffect(() => {
-    if (!roster.data) return;
-    const next: Record<string, AttendanceStatus> = {};
-    for (const r of roster.data.roster) if (r.status) next[r.student.id] = r.status as AttendanceStatus;
-    setMarks(next);
-  }, [roster.data]);
+  const recorded: Record<string, AttendanceStatus> = {};
+  for (const r of roster.data?.roster ?? []) if (r.status) recorded[r.student.id] = r.status as AttendanceStatus;
+  const marks = { ...recorded, ...edits };
 
   const save = useMutation({
     mutationFn: () => api.attendance.bulk({ liveClassId: id, records: Object.entries(marks).map(([studentId, s]) => ({ studentId, status: s })) }),
     onSuccess: (r) => {
+      setEdits({});
       setStatus({ ok: true, message: `Saved attendance for ${r.saved} students.` });
       for (const key of ["attendance", "live-classes", "dashboard"]) void qc.invalidateQueries({ queryKey: [key] });
     },
@@ -48,7 +46,7 @@ export default function TakeAttendance() {
       <QueryView query={roster}>
         {({ liveClass, roster: students }) => {
           const marked = students.filter((s) => marks[s.student.id]).length;
-          const markAll = (value: AttendanceStatus) => setMarks(Object.fromEntries(students.map((s) => [s.student.id, value])));
+          const markAll = (value: AttendanceStatus) => setEdits(Object.fromEntries(students.map((s) => [s.student.id, value])));
           return (
             <View className="gap-4">
               <Card className="gap-1">
@@ -87,7 +85,7 @@ export default function TakeAttendance() {
                               accessibilityRole="radio"
                               accessibilityLabel={names[o.value]}
                               accessibilityState={{ checked: active }}
-                              onPress={() => setMarks((m) => ({ ...m, [student.id]: o.value }))}
+                              onPress={() => setEdits((m) => ({ ...m, [student.id]: o.value }))}
                               className="h-9 w-9 items-center justify-center rounded-[10px]"
                               style={{ backgroundColor: active ? o.tone.fg : o.tone.bg }}
                             >
