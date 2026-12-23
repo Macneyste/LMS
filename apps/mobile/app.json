@@ -1,0 +1,46 @@
+{
+  "expo": {
+    "name": "Learnova",
+    "slug": "learnova",
+    "scheme": "learnova",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#f8f8ff",
+    "primaryColor": "#6c5ce7",
+    "ios": {
+      "bundleIdentifier": "edu.learnova.app",
+      "supportsTablet": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "edu.learnova.app",
+      "adaptiveIcon": { "backgroundColor": "#6c5ce7" },
+      "edgeToEdgeEnabled": true
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-video",
+      "expo-font",
+      [
+        "expo-notifications",
+        { "color": "#6c5ce7" }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Learnova uses your photos so you can attach images to assignments and set a profile picture.",
+          "cameraPermission": "Learnova uses the camera so you can photograph your work for an assignment."
+        }
+      ],
+      [
+        "expo-splash-screen",
+        { "backgroundColor": "#6c5ce7" }
+      ]
+    ],
+    "experiments": { "typedRoutes": false }
+  }
+}
