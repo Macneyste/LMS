@@ -1,0 +1,115 @@
+import { useEffect, useState } from "react";
+import { Pressable, Text, View } from "react-native";
+import { useLocalSearchParams } from "expo-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { AttendanceStatus } from "@learnova/shared-types";
+import { tones } from "@learnova/design-tokens";
+import { QueryView, Screen } from "@/components/screen";
+import { Avatar, Banner, Body, Button, Card, Empty, Heading, Muted } from "@/components/ui";
+import { api, errorMessage } from "@/lib/api";
+import { formatDate, formatTime } from "@/lib/format";
+import { useMe } from "@/lib/session";
+
+const options: { value: AttendanceStatus; label: string; tone: { fg: string; bg: string } }[] = [
+  { value: "PRESENT", label: "P", tone: tones.success },
+  { value: "LATE", label: "L", tone: tones.warning },
+  { value: "ABSENT", label: "A", tone: tones.danger },
+  { value: "EXCUSED", label: "E", tone: tones.info },
+];
+const names: Record<AttendanceStatus, string> = { PRESENT: "Present", LATE: "Late", ABSENT: "Absent", EXCUSED: "Excused" };
+
+/** Attendance roster. The API only returns rosters for classes in the teacher's own courses. */
+export default function TakeAttendance() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const me = useMe();
+  const qc = useQueryClient();
+  const roster = useQuery({ queryKey: ["attendance", "roster", id], queryFn: () => api.attendance.roster(id) });
+  const [marks, setMarks] = useState<Record<string, AttendanceStatus>>({});
+  const [status, setStatus] = useState<{ ok: boolean; message: string } | null>(null);
+
+  useEffect(() => {
+    if (!roster.data) return;
+    const next: Record<string, AttendanceStatus> = {};
+    for (const r of roster.data.roster) if (r.status) next[r.student.id] = r.status as AttendanceStatus;
+    setMarks(next);
+  }, [roster.data]);
+
+  const save = useMutation({
+    mutationFn: () => api.attendance.bulk({ liveClassId: id, records: Object.entries(marks).map(([studentId, s]) => ({ studentId, status: s })) }),
+    onSuccess: (r) => {
+      setStatus({ ok: true, message: `Saved attendance for ${r.saved} students.` });
+      for (const key of ["attendance", "live-classes", "dashboard"]) void qc.invalidateQueries({ queryKey: [key] });
+    },
+    onError: (e) => setStatus({ ok: false, message: errorMessage(e) }),
+  });
+
+  return (
+    <Screen title="Attendance" back onRefresh={() => void roster.refetch()} refreshing={roster.isRefetching}>
+      <QueryView query={roster}>
+        {({ liveClass, roster: students }) => {
+          const marked = students.filter((s) => marks[s.student.id]).length;
+          const markAll = (value: AttendanceStatus) => setMarks(Object.fromEntries(students.map((s) => [s.student.id, value])));
+          return (
+            <View className="gap-4">
+              <Card className="gap-1">
+                <Heading className="text-[17px]">{liveClass.title}</Heading>
+                <Muted className="text-[13px]">{`${liveClass.course.title} · ${formatDate(liveClass.startTime, me.timezone)}, ${formatTime(liveClass.startTime, me.timezone)}`}</Muted>
+                <Muted>{`${marked} of ${students.length} marked`}</Muted>
+              </Card>
+              <Banner state={status} />
+              {students.length === 0 ? (
+                <Empty title="No students enrolled" />
+              ) : (
+                <>
+                  <View className="flex-row gap-3">
+                    <Button variant="ghost" className="flex-1" onPress={() => markAll("PRESENT")}>
+                      All present
+                    </Button>
+                    <Button variant="secondary" className="flex-1" onPress={() => markAll("ABSENT")}>
+                      All absent
+                    </Button>
+                  </View>
+                  {students.map(({ student }) => (
+                    <Card key={student.id} className="flex-row items-center gap-3 p-3">
+                      <Avatar name={student.fullName} url={student.avatarUrl} size={36} />
+                      <View className="flex-1">
+                        <Body numberOfLines={1} className="font-medium text-ink">
+                          {student.fullName}
+                        </Body>
+                        {student.studentNumber ? <Muted>{student.studentNumber}</Muted> : null}
+                      </View>
+                      <View accessibilityRole="radiogroup" accessibilityLabel={`Attendance for ${student.fullName}`} className="flex-row gap-1.5">
+                        {options.map((o) => {
+                          const active = marks[student.id] === o.value;
+                          return (
+                            <Pressable
+                              key={o.value}
+                              accessibilityRole="radio"
+                              accessibilityLabel={names[o.value]}
+                              accessibilityState={{ checked: active }}
+                              onPress={() => setMarks((m) => ({ ...m, [student.id]: o.value }))}
+                              className="h-9 w-9 items-center justify-center rounded-[10px]"
+                              style={{ backgroundColor: active ? o.tone.fg : o.tone.bg }}
+                            >
+                              <Text className="font-bold text-[13px]" style={{ color: active ? "#fff" : o.tone.fg }}>
+                                {o.label}
+                              </Text>
+                            </Pressable>
+                          );
+                        })}
+                      </View>
+                    </Card>
+                  ))}
+                  <Muted className="text-center">P present · L late (counts as attended) · A absent · E excused</Muted>
+                  <Button onPress={() => save.mutate()} loading={save.isPending} disabled={marked === 0}>
+                    Save attendance
+                  </Button>
+                </>
+              )}
+            </View>
+          );
+        }}
+      </QueryView>
+    </Screen>
+  );
+}
