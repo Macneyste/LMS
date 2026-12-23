@@ -84,3 +84,29 @@ export async function countPendingSubmissions(supabase: Client, courseIds: strin
     .in("assignment.course_id", courseIds);
   return count ?? 0;
 }
+
+export interface StudentOverviewRow {
+  student_id: string;
+  courses: number;
+  average_progress: number;
+  attendance_rate: number | null;
+  average_grade: number | null;
+  last_activity: string | null;
+}
+
+/** Per-student progress, attendance and grade averages (RLS-scoped). */
+export async function getStudentOverview(supabase: Client, courseId?: string) {
+  const { data } = await supabase.rpc("student_overview", { p_course: courseId ?? null });
+  return new Map(
+    ((data ?? []) as StudentOverviewRow[]).map((r) => [
+      r.student_id,
+      {
+        ...r,
+        courses: Number(r.courses),
+        average_progress: Number(r.average_progress),
+        attendance_rate: r.attendance_rate == null ? null : Number(r.attendance_rate),
+        average_grade: r.average_grade == null ? null : Number(r.average_grade),
+      },
+    ]),
+  );
+}
