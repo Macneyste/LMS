@@ -42,7 +42,7 @@ export function StudyGoalsCard({
                     <span className="text-sm font-semibold text-primary">{value}%</span>
                   </div>
                   <ProgressBar value={value} className="mt-2.5" label={goal.title} />
-                  <p className="mt-2 text-xs text-muted">Target: {formatDate(`${goal.target_date}T12:00:00Z`, timeZone)}</p>
+                  <p className="mt-2 text-xs text-muted">Target: {formatDate(`${goal.target_date}T12:00:00Z`, "UTC")}</p>
                 </Link>
               </li>
             );
