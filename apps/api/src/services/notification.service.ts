@@ -19,7 +19,7 @@ export interface NotifyInput {
 
 const DEFAULT_CHANNELS = { inApp: true, email: false, push: true };
 /** Types that also go out by email unless the user turns it off. */
-const EMAIL_BY_DEFAULT = new Set<NotificationType>(["GRADE", "ENROLLMENT", "DEADLINE", "ANNOUNCEMENT", "LIVE_CLASS"]);
+export const EMAIL_BY_DEFAULT = new Set<NotificationType>(["GRADE", "ENROLLMENT", "DEADLINE", "ANNOUNCEMENT", "LIVE_CLASS"]);
 
 const rolePrefix = { ADMIN: "/admin", TEACHER: "/teacher", STUDENT: "/student" } as const;
 
