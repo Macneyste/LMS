@@ -1,6 +1,7 @@
 import type { RouteObject } from "react-router";
 import { Navigate } from "react-router";
 import { page } from "@/lib/lazy";
+import { sharedRoutes } from "../shared/routes";
 
 const courses = () => import("./courses");
 const assignments = () => import("./assignments");
@@ -27,4 +28,5 @@ export const routes: RouteObject[] = [
   { path: "planner/goals/new", ...page(planner, "StudentGoalNewPage") },
   { path: "planner/goals/:goalId", ...page(planner, "StudentGoalDetailPage") },
   { path: "planner/goals/:goalId/edit", ...page(planner, "StudentGoalEditPage") },
+  ...sharedRoutes("STUDENT"),
 ];
