@@ -75,9 +75,9 @@ export interface OverallProgress {
   inProgressLessons: number;
 }
 
-export async function overallProgress(studentId: string, db: Db = prisma): Promise<OverallProgress> {
+export async function overallProgress(studentId: string, db: Db = prisma, courseIds?: string[]): Promise<OverallProgress> {
   const rows = await db.courseProgress.findMany({
-    where: { studentId, course: { enrollments: { some: { studentId, status: { not: "DROPPED" } } } } },
+    where: { studentId, course: { enrollments: { some: { studentId, status: { not: "DROPPED" } } } }, ...(courseIds ? { courseId: { in: courseIds } } : {}) },
     select: { totalLessons: true, completedLessons: true, inProgressLessons: true },
   });
   const total = rows.reduce((s, r) => s + r.totalLessons, 0);

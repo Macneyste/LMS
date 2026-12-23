@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { progressQuery } from "@learnova/validation";
 import { prisma } from "../lib/prisma";
-import { assertCourseAccess, assertStudentAccess, visibleCourseIds } from "../services/access.service";
+import { assertCourseAccess, assertStudentAccess, staffCourseScope, visibleCourseIds } from "../services/access.service";
 import { achievementProgress } from "../services/achievements.service";
 import { attendanceSummary } from "../services/attendance.service";
 import { audit } from "../services/audit.service";
@@ -27,10 +27,11 @@ const r = createRoutes("/progress", "Progress");
 
 r.get("/", { summary: "Overall progress, GPA, attendance and streak", query: progressQuery }, async ({ query, user }) => {
   const studentId = (await targetStudent(user, query.studentId))!;
+  const scope = user.role === "STUDENT" ? undefined : await staffCourseScope(user);
   const [progress, gpa, attendance, streak] = await Promise.all([
-    overallProgress(studentId),
-    gpaFor(studentId),
-    attendanceSummary({ studentId }),
+    overallProgress(studentId, prisma, scope),
+    gpaFor(studentId, prisma, scope),
+    attendanceSummary({ studentId, ...(scope ? { liveClass: { courseId: { in: scope } } } : {}) }),
     getStreak(studentId),
   ]);
   return { progress, gpa: { gpa: gpa.gpa, scale: gpa.scale, label: gpa.label }, attendance, streak };
@@ -83,7 +84,7 @@ r.get("/courses", { summary: "Per-course lesson progress", query: progressQuery 
 
 r.get("/performance", { summary: "Monthly average score (a student, or the staff member's cohort)", query: progressQuery }, async ({ query, user }) => {
   const studentId = await targetStudent(user, query.studentId, false);
-  if (studentId) return { scope: "student", series: await performanceSeries(studentId, query.months, user.timezone) };
+  if (studentId) return { scope: "student", series: await performanceSeries(studentId, query.months, user.timezone, prisma, user.role === "STUDENT" ? undefined : await staffCourseScope(user)) };
   if (query.courseId) await assertCourseAccess(user, query.courseId, "manage");
   const courseIds = query.courseId ? [query.courseId] : await visibleCourseIds(user);
   return { scope: "cohort", series: await cohortPerformance({ courseIds }, query.months, user.timezone) };

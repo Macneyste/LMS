@@ -29,12 +29,12 @@ export async function attendanceSummary(where: Prisma.AttendanceWhereInput, db: 
 }
 
 /** Per-course attendance for a student. */
-export async function courseAttendance(studentId: string, range: { start?: Date; end?: Date } = {}, db: Db = prisma) {
+export async function courseAttendance(studentId: string, range: { start?: Date; end?: Date } = {}, db: Db = prisma, courseIds?: string[]) {
   const settings = await getSystemSettings();
   const rows = await db.attendance.findMany({
     where: {
       studentId,
-      liveClass: { startTime: { gte: range.start, lt: range.end } },
+      liveClass: { startTime: { gte: range.start, lt: range.end }, ...(courseIds ? { courseId: { in: courseIds } } : {}) },
     },
     select: { status: true, liveClass: { select: { course: { select: { id: true, title: true, code: true, color: true, icon: true } } } } },
   });

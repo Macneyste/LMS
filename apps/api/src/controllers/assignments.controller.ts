@@ -17,7 +17,7 @@ import {
 import type { Prisma } from "../generated/prisma/client";
 import { prisma, type Tx } from "../lib/prisma";
 import { realtime } from "../lib/realtime";
-import { assertCourseAccess, assertStudentAccess, teacherCourseIds, visibleCourseIds } from "../services/access.service";
+import { assertCourseAccess, assertStudentAccess, staffCourseScope, teacherCourseIds, visibleCourseIds } from "../services/access.service";
 import { audit } from "../services/audit.service";
 import { courseGrades, gpaFor } from "../services/grades.service";
 import { gradeSubmission, publishGrades, rescoreAssignment } from "../services/grading.service";
@@ -502,14 +502,14 @@ g.get("/gpa", { summary: "GPA and per-course grades", query: z.object({ studentI
   const studentId = user.role === "STUDENT" ? user.id : query.studentId;
   if (!studentId) throw ApiError.validation({ fields: { studentId: "Choose a student" } });
   if (user.role !== "STUDENT") await assertStudentAccess(user, studentId);
-  return gpaFor(studentId);
+  return gpaFor(studentId, prisma, await staffCourseScope(user));
 });
 
 g.get("/courses", { summary: "Per-course grade summary", query: z.object({ studentId: z.uuid().optional() }) }, async ({ query, user }) => {
   const studentId = user.role === "STUDENT" ? user.id : query.studentId;
   if (!studentId) throw ApiError.validation({ fields: { studentId: "Choose a student" } });
   if (user.role !== "STUDENT") await assertStudentAccess(user, studentId);
-  return courseGrades(studentId);
+  return courseGrades(studentId, prisma, { courseIds: await staffCourseScope(user) });
 });
 
 g.patch("/:id", { summary: "Change marks or feedback (kept in grade history)", roles: ["ADMIN", "TEACHER"], body: gradeUpdateSchema }, async ({ params, body, user }) => {

@@ -42,11 +42,12 @@ export interface CourseGrade {
 }
 
 /** Per-course grades for a student from published grades. */
-export async function courseGrades(studentId: string, db: Db = prisma, opts: { publishedOnly?: boolean } = {}): Promise<CourseGrade[]> {
+/** `courseIds` limits the result to those courses (a teacher sees only the courses they teach). */
+export async function courseGrades(studentId: string, db: Db = prisma, opts: { publishedOnly?: boolean; courseIds?: string[] } = {}): Promise<CourseGrade[]> {
   const publishedOnly = opts.publishedOnly ?? true;
   const scale = await gradingScale();
   const enrollments = await db.enrollment.findMany({
-    where: { studentId, status: { not: "DROPPED" } },
+    where: { studentId, status: { not: "DROPPED" }, ...(opts.courseIds ? { courseId: { in: opts.courseIds } } : {}) },
     select: { course: { select: { id: true, title: true, code: true, color: true, icon: true, credits: true } } },
     orderBy: { enrolledAt: "asc" },
   });
@@ -82,20 +83,20 @@ export async function courseGrades(studentId: string, db: Db = prisma, opts: { p
   });
 }
 
-export async function gpaFor(studentId: string, db: Db = prisma) {
-  const courses = await courseGrades(studentId, db);
+export async function gpaFor(studentId: string, db: Db = prisma, courseIds?: string[]) {
+  const courses = await courseGrades(studentId, db, { courseIds });
   const graded = courses.filter((c) => c.gradePoints !== null);
   const gpa = weightedGpa(graded.map((c) => ({ points: c.gradePoints!, credits: c.credits })));
   return { gpa, scale: 10, label: gpaLabel(gpa), courses };
 }
 
 /** Average published score per month (for the performance chart). */
-export async function performanceSeries(studentId: string, months: number, timeZone: string, db: Db = prisma) {
+export async function performanceSeries(studentId: string, months: number, timeZone: string, db: Db = prisma, courseIds?: string[]) {
   const since = new Date();
   since.setUTCMonth(since.getUTCMonth() - months + 1, 1);
   since.setUTCHours(0, 0, 0, 0);
   const grades = await db.grade.findMany({
-    where: { submission: { studentId }, publishedAt: { not: null, gte: since } },
+    where: { submission: { studentId, ...(courseIds ? { assignment: { courseId: { in: courseIds } } } : {}) }, publishedAt: { not: null, gte: since } },
     select: { percentage: true, publishedAt: true },
   });
   const buckets = new Map<string, number[]>();

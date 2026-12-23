@@ -21,6 +21,11 @@ export async function teacherCourseIds(teacherId: string, db: Db = prisma): Prom
   return rows.map((r) => r.courseId);
 }
 
+/** Courses whose records a staff member may read about a student: a teacher's own courses, or everything (undefined) for admins. */
+export async function staffCourseScope(user: Actor): Promise<string[] | undefined> {
+  return user.role === "TEACHER" ? teacherCourseIds(user.id) : undefined;
+}
+
 export async function studentCourseIds(studentId: string, db: Db = prisma, activeOnly = false): Promise<string[]> {
   const rows = await db.enrollment.findMany({
     where: { studentId, status: activeOnly ? "ACTIVE" : VISIBLE_ENROLLMENT },

@@ -12,7 +12,7 @@ import {
 } from "@learnova/validation";
 import type { Prisma } from "../generated/prisma/client";
 import { prisma } from "../lib/prisma";
-import { assertStudentAccess, teacherStudentIds } from "../services/access.service";
+import { assertStudentAccess, staffCourseScope, teacherStudentIds } from "../services/access.service";
 import { attendanceSummary, courseAttendance } from "../services/attendance.service";
 import { forgotPassword, revokeAllSessions, sendInvitation } from "../services/auth.service";
 import { audit } from "../services/audit.service";
@@ -150,10 +150,11 @@ async function studentOr404(id: string) {
 students.get("/:id", { summary: "Student details with academic summary" }, async ({ params, user }) => {
   await assertStudentAccess(user, params.id);
   const s = await studentOr404(params.id);
+  const scope = await staffCourseScope(user);
   const [progress, gpa, attendance, streak] = await Promise.all([
-    overallProgress(params.id),
-    gpaFor(params.id),
-    attendanceSummary({ studentId: params.id }),
+    overallProgress(params.id, prisma, scope),
+    gpaFor(params.id, prisma, scope),
+    attendanceSummary({ studentId: params.id, ...(scope ? { liveClass: { courseId: { in: scope } } } : {}) }),
     getStreak(params.id),
   ]);
   return { ...serializeUser(s), summary: { progress, gpa: gpa.gpa, gpaLabel: gpa.label, attendance, streak } };
@@ -206,7 +207,7 @@ students.get("/:id/attendance", { summary: "A student's attendance", query: z.ob
   const where = { studentId: params.id, liveClass: { startTime: { gte: range.start, lt: range.end }, ...teacherScope } };
   const [summary, byCourse, records] = await Promise.all([
     attendanceSummary(where),
-    courseAttendance(params.id, range),
+    courseAttendance(params.id, range, prisma, await staffCourseScope(user)),
     prisma.attendance.findMany({
       where,
       orderBy: { liveClass: { startTime: "desc" } },
@@ -222,7 +223,7 @@ students.get("/:id/grades", { summary: "A student's grades and GPA" }, async ({ 
   const isSelf = user.id === params.id;
   const teacherScope = user.role === "TEACHER" ? { assignment: { course: { teachers: { some: { teacherId: user.id } } } } } : {};
   const [gpa, graded] = await Promise.all([
-    gpaFor(params.id),
+    gpaFor(params.id, prisma, await staffCourseScope(user)),
     prisma.grade.findMany({
       where: { submission: { studentId: params.id, ...teacherScope }, ...(isSelf ? { publishedAt: { not: null } } : {}) },
       orderBy: { gradedAt: "desc" },
@@ -235,15 +236,16 @@ students.get("/:id/grades", { summary: "A student's grades and GPA" }, async ({ 
 students.get("/:id/progress", { summary: "A student's learning progress" }, async ({ params, user }) => {
   await assertStudentAccess(user, params.id);
   const tz = user.timezone;
+  const scope = await staffCourseScope(user);
   const [overall, courses, streak, performance] = await Promise.all([
-    overallProgress(params.id),
+    overallProgress(params.id, prisma, scope),
     prisma.courseProgress.findMany({
-      where: { studentId: params.id, course: { enrollments: { some: { studentId: params.id, status: { not: "DROPPED" } } } } },
+      where: { studentId: params.id, course: { enrollments: { some: { studentId: params.id, status: { not: "DROPPED" } } } }, ...(scope ? { courseId: { in: scope } } : {}) },
       include: { course: { select: { id: true, title: true, code: true, color: true, icon: true } } },
       orderBy: { course: { title: "asc" } },
     }),
     getStreak(params.id),
-    performanceSeries(params.id, 6, tz),
+    performanceSeries(params.id, 6, tz, prisma, scope),
   ]);
   return { overall, courses, streak, performance };
 });

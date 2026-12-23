@@ -78,6 +78,19 @@ describe("role-based access", () => {
     expect(queue.body.data.every((s: { course: { id: string }; status: string }) => assigned.includes(s.course.id) && s.status === "SUBMITTED")).toBe(true);
     expect((await as(mehta.token).get(`/submissions?courseId=${other.id}`)).body.data).toHaveLength(0);
     expect((await as(ananya.token).get("/submissions")).status).toBe(403);
+
+    // A shared student's records are limited to the teacher's own courses.
+    const ananyaCourses = (await prisma.enrollment.findMany({ where: { studentId: ananya.user.id } })).map((e) => e.courseId);
+    expect(ananyaCourses.some((id) => !assigned.includes(id))).toBe(true);
+    const progress = await as(mehta.token).get(`/students/${ananya.user.id}/progress`);
+    expect(progress.status).toBe(200);
+    expect(progress.body.data.courses.every((c: { courseId: string }) => assigned.includes(c.courseId))).toBe(true);
+    const gradeCourses = await as(mehta.token).get(`/grades/courses?studentId=${ananya.user.id}`);
+    expect(gradeCourses.body.data.every((c: { courseId: string }) => assigned.includes(c.courseId))).toBe(true);
+    const gpa = await as(mehta.token).get(`/students/${ananya.user.id}/grades`);
+    expect(gpa.body.data.courses.every((c: { courseId: string }) => assigned.includes(c.courseId))).toBe(true);
+    const att = await as(mehta.token).get(`/students/${ananya.user.id}/attendance`);
+    expect(att.body.data.byCourse.every((c: { course: { id: string } }) => assigned.includes(c.course.id))).toBe(true);
   });
 
   it("only shows students their own unpublished-free grades", async () => {

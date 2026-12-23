@@ -3,7 +3,7 @@ import { attendanceBulkSchema, attendanceListQuery, attendanceRecordSchema, atte
 import type { Prisma } from "../generated/prisma/client";
 import { prisma } from "../lib/prisma";
 import { realtime } from "../lib/realtime";
-import { assertCourseAccess, assertStudentAccess, teacherCourseIds } from "../services/access.service";
+import { assertCourseAccess, assertStudentAccess, staffCourseScope, teacherCourseIds } from "../services/access.service";
 import { attendanceSummary, courseAttendance } from "../services/attendance.service";
 import { audit } from "../services/audit.service";
 import { notify } from "../services/notification.service";
@@ -134,7 +134,7 @@ r.get("/summary", { summary: "Attendance rate, counts, per-course breakdown and 
     return { date, ...c, rate: eligible ? Math.round(((c.present + c.late) / eligible) * 100) : null };
   });
 
-  const byCourse = studentId ? await courseAttendance(studentId, range ?? {}) : [];
+  const byCourse = studentId ? await courseAttendance(studentId, range ?? {}, prisma, await staffCourseScope(user)) : [];
   return { ...overall, courses: byCourse, trend };
 });
 
