@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { assignmentsRouter, gradesRouter, submissionsRouter } from "../controllers/assignments.controller";
 import { authRouter } from "../controllers/auth.controller";
 import { modulesRouter, lessonsRouter } from "../controllers/content.controller";
 import { categoriesRouter, coursesRouter } from "../controllers/courses.controller";
@@ -21,3 +22,6 @@ apiRouter.use("/enrollments", enrollmentsRouter);
 apiRouter.use("/live-classes", liveClassesRouter);
 apiRouter.use("/recordings", recordingsRouter);
 apiRouter.use("/integrations", integrationsRouter);
+apiRouter.use("/assignments", assignmentsRouter);
+apiRouter.use("/submissions", submissionsRouter);
+apiRouter.use("/grades", gradesRouter);
