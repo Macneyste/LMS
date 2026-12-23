@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { authorize } from "@/lib/auth";
 import { fail, ok, parseForm, toActionError, zText } from "@/lib/actions/helpers";
-import { env } from "@/lib/env";
+import { SITE_URL } from "@/lib/env";
 import type { ActionState, NotificationPreferences, PrivacyPreferences } from "@/lib/types";
 
 const profileSchema = z.object({
@@ -131,7 +131,7 @@ export async function sendPasswordResetEmail(): Promise<ActionState> {
   try {
     const { user, supabase } = await authorize();
     const { error } = await supabase.auth.resetPasswordForEmail(user.email, {
-      redirectTo: `${env.SITE_URL}/auth/callback?next=/reset-password`,
+      redirectTo: `${SITE_URL}/auth/callback?next=/reset-password`,
     });
     if (error) throw error;
     return ok(`We sent a reset link to ${user.email}.`);
