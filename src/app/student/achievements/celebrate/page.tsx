@@ -22,7 +22,7 @@ export default async function Celebrate() {
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgb(139_124_246/0.35),transparent_60%)]" />
       <div className="relative flex w-full max-w-sm flex-col items-center">
         <TrophyIllustration className="w-64 max-w-full" />
-        <h1 className="mt-6 text-[26px] font-bold leading-tight">Great Work, {firstName(user.fullName)}! 🎉</h1>
+        <h1 className="mt-6 text-[26px] font-bold leading-tight">Great Work, {firstName(user.profile.full_name)}! 🎉</h1>
         <p className="mt-3 text-[15px] leading-relaxed text-white/75">
           You have completed {completion.percent}% of your goals.
           <br />
