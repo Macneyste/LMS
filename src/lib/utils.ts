@@ -92,3 +92,10 @@ export function safeRedirectPath(value: unknown, fallback = "/") {
 export function isExternalUrl(value: string | null | undefined) {
   return Boolean(value && /^https?:\/\//i.test(value));
 }
+
+/** Link to open a stored file (external URLs pass straight through). */
+export function fileHref(ref: string | null | undefined) {
+  if (!ref) return "#";
+  if (/^https?:\/\//i.test(ref) || ref.startsWith("/")) return ref;
+  return `/api/files?ref=${encodeURIComponent(ref)}`;
+}
