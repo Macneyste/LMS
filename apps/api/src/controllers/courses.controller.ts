@@ -117,6 +117,8 @@ r.post("/", { summary: "Create a course", roles: ["ADMIN"], body: courseSchema }
   return serializeCourse(course);
 });
 
+const averageOf = (rows: { progressPercentage: number }[]) => (rows.length ? Math.round(rows.reduce((t, p) => t + p.progressPercentage, 0) / rows.length) : 0);
+
 r.get("/:id", { summary: "Course details with modules and lessons" }, async ({ params, user }) => {
   await assertCourseAccess(user, params.id);
   const student = user.role === "STUDENT";
@@ -149,7 +151,9 @@ r.get("/:id", { summary: "Course details with modules and lessons" }, async ({ p
           },
         },
       },
-      ...(student ? { courseProgress: { where: { studentId: user.id } } } : {}),
+      courseProgress: student
+        ? { where: { studentId: user.id } }
+        : { where: { student: { enrollments: { some: { courseId: params.id, status: { not: "DROPPED" } } } } }, select: { progressPercentage: true } },
     },
   });
   const { modules, _count, ...rest } = course as typeof course & { courseProgress?: { progressPercentage: number; completedLessons: number; totalLessons: number; lastLessonId: string | null }[] };
@@ -158,6 +162,7 @@ r.get("/:id", { summary: "Course details with modules and lessons" }, async ({ p
     ...serializeCourse(rest as unknown as CourseWithTeachers),
     counts: { students: _count.enrollments, assignments: _count.assignments, liveClasses: _count.liveClasses, resources: _count.resources },
     progress: student ? (progress ?? { progressPercentage: 0, completedLessons: 0, totalLessons: 0, lastLessonId: null }) : undefined,
+    ...(student ? {} : { averageProgress: averageOf((course as { courseProgress?: { progressPercentage: number }[] }).courseProgress ?? []) }),
     modules: modules.map((m) => ({
       ...m,
       lessons: m.lessons.map((l) => {
