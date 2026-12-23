@@ -63,7 +63,7 @@ export async function MessagesView({
   }
 
   return (
-    <div className="-mx-5 flex h-[calc(100dvh-12.5rem)] min-h-[420px] overflow-hidden border-y border-line bg-card sm:-mx-6 md:mx-0 md:h-[calc(100dvh-10.75rem)] md:rounded-card md:border md:shadow-card">
+    <div className="-mx-5 flex h-[calc(100dvh-15.5rem)] min-h-[420px] overflow-hidden border-y border-line bg-card sm:-mx-6 md:mx-0 md:h-[calc(100dvh-14rem)] md:rounded-card md:border md:shadow-card">
       <aside className={cn("w-full shrink-0 flex-col border-line md:flex md:w-[320px] md:border-r", activeId ? "hidden" : "flex")}>
         <div className="flex items-center justify-between border-b border-line px-4 py-3.5">
           <p className="text-[15px] font-semibold text-ink">Chats</p>
