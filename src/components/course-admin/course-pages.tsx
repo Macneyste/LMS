@@ -171,7 +171,7 @@ async function CourseStudents({ role, courseId }: { role: StaffRole; courseId: s
   const [{ data }, progress] = await Promise.all([
     supabase
       .from("enrollments")
-      .select("status, enrolled_at, student:profiles!enrollments_student_id_fkey(id, full_name, avatar_url, email)")
+      .select("status, enrollment_date, student:profiles!enrollments_student_id_fkey(id, full_name, avatar_url, email)")
       .eq("course_id", courseId)
       .neq("status", "dropped"),
     getCourseProgress(supabase, { courseId }),
