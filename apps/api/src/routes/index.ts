@@ -6,12 +6,14 @@ import { calendarRouter, resourcesRouter } from "../controllers/calendar.control
 import { lessonsRouter, modulesRouter } from "../controllers/content.controller";
 import { announcementsRouter, contactsRouter, conversationsRouter, messagesRouter, notificationsRouter } from "../controllers/messages.controller";
 import { categoriesRouter, coursesRouter } from "../controllers/courses.controller";
+import { dashboardRouter } from "../controllers/dashboard.controller";
 import { enrollmentsRouter } from "../controllers/enrollments.controller";
 import { filesRouter } from "../controllers/files.controller";
 import { integrationsRouter, liveClassesRouter, recordingsRouter } from "../controllers/live-classes.controller";
 import { studentsRouter, teachersRouter, usersRouter } from "../controllers/people.controller";
 import { studyGoalsRouter, studyPlansRouter } from "../controllers/planner.controller";
 import { auditLogsRouter, profileRouter, searchRouter, settingsRouter, termsRouter } from "../controllers/profile.controller";
+import { reportsRouter } from "../controllers/reports.controller";
 import { achievementsRouter, progressRouter } from "../controllers/progress.controller";
 
 /** Mounts every resource router under /api/v1. */
@@ -50,3 +52,5 @@ apiRouter.use("/settings", settingsRouter);
 apiRouter.use("/academic-terms", termsRouter);
 apiRouter.use("/audit-logs", auditLogsRouter);
 apiRouter.use("/search", searchRouter);
+apiRouter.use("/dashboard", dashboardRouter);
+apiRouter.use("/reports", reportsRouter);
