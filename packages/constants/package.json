@@ -1,0 +1,19 @@
+{
+  "name": "@learnova/constants",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Roles, statuses, academic rules and realtime event names shared by every Learnova app.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}
