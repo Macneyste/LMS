@@ -16,11 +16,13 @@ export function ClassDetails({
   timeZone,
   recordingSrc,
   actions,
+  aside,
 }: {
   item: ScheduleItem;
   timeZone: string;
   recordingSrc: string | null;
   actions?: React.ReactNode;
+  aside?: React.ReactNode;
 }) {
   const state = classState(item);
   const startsIn = new Date(item.start_time).getTime() - Date.now();
@@ -90,20 +92,23 @@ export function ClassDetails({
           </div>
         </Card>
       </div>
-      <Card className="h-fit p-5">
-        <p className="text-xs font-medium text-muted">Instructor</p>
-        {item.teacher ? (
-          <div className="mt-3 flex items-center gap-3">
-            <Avatar name={item.teacher.full_name} src={item.teacher.avatar_url} size={44} />
-            <div>
-              <p className="text-sm font-semibold text-ink">{shortTeacherName(item.teacher.full_name)}</p>
-              <p className="text-xs text-muted">{item.course?.title}</p>
+      <div className="space-y-5">
+        <Card className="h-fit p-5">
+          <p className="text-xs font-medium text-muted">Instructor</p>
+          {item.teacher ? (
+            <div className="mt-3 flex items-center gap-3">
+              <Avatar name={item.teacher.full_name} src={item.teacher.avatar_url} size={44} />
+              <div>
+                <p className="text-sm font-semibold text-ink">{shortTeacherName(item.teacher.full_name)}</p>
+                <p className="text-xs text-muted">{item.course?.title}</p>
+              </div>
             </div>
-          </div>
-        ) : (
-          <p className="mt-2 text-sm text-muted">Not assigned</p>
-        )}
-      </Card>
+          ) : (
+            <p className="mt-2 text-sm text-muted">Not assigned</p>
+          )}
+        </Card>
+        {aside}
+      </div>
     </div>
   );
 }
