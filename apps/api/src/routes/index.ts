@@ -7,6 +7,7 @@ import { lessonsRouter, modulesRouter } from "../controllers/content.controller"
 import { announcementsRouter, contactsRouter, conversationsRouter, messagesRouter, notificationsRouter } from "../controllers/messages.controller";
 import { categoriesRouter, coursesRouter } from "../controllers/courses.controller";
 import { enrollmentsRouter } from "../controllers/enrollments.controller";
+import { filesRouter } from "../controllers/files.controller";
 import { integrationsRouter, liveClassesRouter, recordingsRouter } from "../controllers/live-classes.controller";
 import { studentsRouter, teachersRouter, usersRouter } from "../controllers/people.controller";
 import { studyGoalsRouter, studyPlansRouter } from "../controllers/planner.controller";
@@ -42,3 +43,4 @@ apiRouter.use("/messages", messagesRouter);
 apiRouter.use("/contacts", contactsRouter);
 apiRouter.use("/notifications", notificationsRouter);
 apiRouter.use("/announcements", announcementsRouter);
+apiRouter.use("/files", filesRouter);
