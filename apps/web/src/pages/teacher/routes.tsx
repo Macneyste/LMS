@@ -5,6 +5,7 @@ import { sharedRoutes } from "../shared/routes";
 
 const courses = () => import("../staff/courses");
 const assignments = () => import("../staff/assignments");
+const attendance = () => import("../staff/attendance");
 
 export const routes: RouteObject[] = [
   { index: true, element: <Navigate to="dashboard" replace /> },
@@ -17,5 +18,8 @@ export const routes: RouteObject[] = [
   { path: "assignments/new", ...page(assignments, "AssignmentEditorPage") },
   { path: "assignments/:assignmentId", ...page(assignments, "StaffAssignmentDetailPage") },
   { path: "assignments/:assignmentId/edit", ...page(assignments, "AssignmentEditorPage") },
+  { path: "attendance", ...page(attendance, "StaffAttendancePage") },
+  { path: "attendance/:classId", ...page(attendance, "TakeAttendancePage") },
+  { path: "grades", ...page(() => import("../staff/grades"), "StaffGradesPage") },
   ...sharedRoutes("TEACHER"),
 ];
