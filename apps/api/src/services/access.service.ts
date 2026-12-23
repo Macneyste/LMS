@@ -42,7 +42,7 @@ export async function visibleCourseIds(actor: Actor, db: Db = prisma): Promise<s
 }
 
 /** Prisma filter for courses the actor may see. */
-export async function courseScope(actor: Actor, db: Db = prisma): Promise<Prisma.CourseWhereInput> {
+export async function courseScope(actor: Actor): Promise<Prisma.CourseWhereInput> {
   if (actor.role === "ADMIN") return {};
   if (actor.role === "TEACHER") return { teachers: { some: { teacherId: actor.id } } };
   return {
