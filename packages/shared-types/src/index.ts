@@ -313,6 +313,17 @@ export interface SubmissionRow {
   state: SubmissionStatus | "MISSING" | "NOT_SUBMITTED";
 }
 
+export interface ReviewItem {
+  id: string;
+  status: SubmissionStatus;
+  submittedAt: ISODate | null;
+  isLate: boolean;
+  attemptNumber: number;
+  student: UserSummary;
+  assignment: { id: string; title: string; maximumMarks: number; dueDate: ISODate };
+  course: CourseRef;
+}
+
 export interface GradeRow extends GradeView {
   id: string;
   submissionId: string;

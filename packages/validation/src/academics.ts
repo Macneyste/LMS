@@ -125,6 +125,12 @@ export const submissionListQuery = paginationQuery.extend({
   status: z.enum(SUBMISSION_STATUSES).optional(),
 });
 
+/** Staff review queue across managed courses. */
+export const reviewQueueQuery = paginationQuery.extend({
+  courseId: uuid.optional(),
+  status: z.enum(SUBMISSION_STATUSES).optional(),
+});
+
 export const gradeSubmissionSchema = z.object({
   marks: z.coerce.number().min(0, "Marks cannot be negative").max(1000),
   feedback: optionalText(5000),

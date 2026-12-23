@@ -113,6 +113,7 @@ export function createEndpoints(http: Http) {
       publishGrades: (id: string) => http.post<{ published: number }>(`/assignments/${id}/publish-grades`),
     },
     submissions: {
+      list: (q: Q = {}) => http.page<T.ReviewItem>(`/submissions${qs(q)}`),
       get: (id: string) => http.get<T.Submission & { student: T.UserSummary; assignment: T.Assignment }>(`/submissions/${id}`),
       update: (id: string, body: object) => http.patch<T.Submission>(`/submissions/${id}`, body),
       grade: (id: string, body: { marks: number; feedback?: string | null; publish?: boolean }) => http.post<T.GradeView>(`/submissions/${id}/grade`, body),

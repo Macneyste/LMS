@@ -72,6 +72,12 @@ describe("role-based access", () => {
     expect((await as(mehta.token).get(`/attendance/classes/${otherClass.id}`)).status).toBe(403);
     const otherGrades = await as(mehta.token).get(`/grades?courseId=${other.id}`);
     expect(otherGrades.body.data ?? []).toHaveLength(0);
+
+    const queue = await as(mehta.token).get("/submissions?pageSize=100");
+    expect(queue.status).toBe(200);
+    expect(queue.body.data.every((s: { course: { id: string }; status: string }) => assigned.includes(s.course.id) && s.status === "SUBMITTED")).toBe(true);
+    expect((await as(mehta.token).get(`/submissions?courseId=${other.id}`)).body.data).toHaveLength(0);
+    expect((await as(ananya.token).get("/submissions")).status).toBe(403);
   });
 
   it("only shows students their own unpublished-free grades", async () => {

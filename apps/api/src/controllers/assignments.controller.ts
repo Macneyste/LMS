@@ -9,6 +9,7 @@ import {
   gradeListQuery,
   gradeSubmissionSchema,
   gradeUpdateSchema,
+  reviewQueueQuery,
   submissionListQuery,
   submissionUpdateSchema,
   submitAssignmentSchema,
@@ -342,6 +343,39 @@ async function loadSubmissionFor(user: AuthUser, id: string, mode: "view" | "man
   }
   return sub;
 }
+
+s.get(
+  "/",
+  { summary: "Submissions awaiting review in the courses the user manages", roles: ["ADMIN", "TEACHER"], query: reviewQueueQuery },
+  async ({ query, user }) => {
+    const ids = await visibleCourseIds(user);
+    const where: Prisma.SubmissionWhereInput = {
+      status: query.status ?? "SUBMITTED",
+      assignment: { AND: [ids ? { courseId: { in: ids } } : {}, query.courseId ? { courseId: query.courseId } : {}] },
+    };
+    const [rows, total] = await Promise.all([
+      prisma.submission.findMany({
+        where,
+        orderBy: { submittedAt: "asc" },
+        skip: (query.page - 1) * query.pageSize,
+        take: query.pageSize,
+        include: { student: { select: userSummarySelect }, assignment: { select: { id: true, title: true, maximumMarks: true, dueDate: true, course: { select: courseSelect } } } },
+      }),
+      prisma.submission.count({ where }),
+    ]);
+    const data = rows.map((r) => ({
+      id: r.id,
+      status: r.status,
+      submittedAt: r.submittedAt,
+      isLate: r.isLate,
+      attemptNumber: r.attemptNumber,
+      student: userSummary(r.student),
+      assignment: { id: r.assignment.id, title: r.assignment.title, maximumMarks: r.assignment.maximumMarks, dueDate: r.assignment.dueDate },
+      course: r.assignment.course,
+    }));
+    return page(data, total, query);
+  },
+);
 
 s.get("/:id", { summary: "A submission with attachments and grade" }, async ({ params, user }) => {
   const sub = await loadSubmissionFor(user, params.id, "view");
