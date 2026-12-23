@@ -104,7 +104,7 @@ export function Input({ label, error, className, multiline, ...props }: TextInpu
 export function Banner({ state }: { state: FormStatus | null | undefined }) {
   if (!state?.message) return null;
   return (
-    <View accessibilityRole="alert" className={cx("rounded-control px-3.5 py-3", state.ok ? "bg-success-light" : "bg-danger-light")}>
+    <View accessible accessibilityRole="alert" className={cx("rounded-control px-3.5 py-3", state.ok ? "bg-success-light" : "bg-danger-light")}>
       <Text className={cx("font-medium text-[13px]", state.ok ? "text-success-600" : "text-danger-600")}>{state.message}</Text>
     </View>
   );
@@ -124,6 +124,7 @@ export function ProgressBar({ value, color = colors.primary, track = colors.line
   const pct = clampPercent(value);
   return (
     <View
+      accessible
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: 100, now: pct }}
       className="w-full overflow-hidden rounded-full"
