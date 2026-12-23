@@ -140,7 +140,7 @@ export function StudentPlannerPage() {
           </Link>
         }
       />
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">
           <Card className="p-4 sm:p-5">
             <div className="mb-4 flex items-center justify-between">
@@ -317,7 +317,7 @@ function PlanForm({ plan, date }: { plan?: StudyPlan; date: string }) {
         <Field label="Title" htmlFor="title" errors={err(form, "title")}>
           <Input id="title" placeholder="Revise binary trees" {...form.register("title")} />
         </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Course" htmlFor="courseId" errors={err(form, "courseId")}>
             <Select id="courseId" {...form.register("courseId")}>
               <option value="">No course</option>
@@ -338,7 +338,7 @@ function PlanForm({ plan, date }: { plan?: StudyPlan; date: string }) {
             </Select>
           </Field>
         </div>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Field label="Date" htmlFor="date" errors={err(form, "date")}>
             <Input id="date" type="date" {...form.register("date")} />
           </Field>
@@ -429,7 +429,7 @@ export function StudentGoalsPage() {
           const completion = percent(counts.COMPLETED, tracked);
           const list = all.filter((g) => g.status === tab);
           return (
-            <div className="grid gap-5 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
               <Card className="flex items-center gap-5 p-5 lg:flex-col lg:items-stretch lg:text-center">
                 <RingProgress value={completion} color="#6C5CE7" trackColor="#F0EEFF" className="h-28 w-28 shrink-0 lg:mx-auto lg:h-40 lg:w-40" label="Goal completion">
                   <span className="text-2xl font-bold text-ink lg:text-3xl">{completion}%</span>
@@ -540,7 +540,7 @@ function GoalForm({ goal }: { goal?: StudyGoal }) {
             ))}
           </Select>
         </Field>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Field label="Current" htmlFor="currentValue" errors={err(form, "currentValue")}>
             <Input id="currentValue" type="number" min={0} step="any" {...form.register("currentValue")} />
           </Field>
@@ -630,7 +630,7 @@ export function StudentGoalDetailPage() {
                 </ButtonLink>
               }
             />
-            <div className="grid gap-5 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
               <Card className="p-6 text-center">
                 <RingProgress value={g.progress} color={done ? "#65C69A" : "#6C5CE7"} trackColor={done ? "#EAF7F1" : "#F0EEFF"} className="mx-auto h-44 w-44" label="Goal progress">
                   <span className="text-[32px] font-bold leading-none text-ink">{g.progress}%</span>

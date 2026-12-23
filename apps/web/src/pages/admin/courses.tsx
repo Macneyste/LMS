@@ -60,7 +60,7 @@ function CourseForm({ existing }: { existing?: Course | CourseDetail }) {
       }}
     >
       <FormMessage state={save.isError ? { ok: false, message: Object.keys(errors).length ? "Please correct the highlighted fields." : errorMessage(save.error) } : null} />
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Field label="Course title" htmlFor="title" errors={errors.title} className="sm:col-span-2">
           <Input id="title" name="title" required maxLength={160} defaultValue={existing?.title} />
         </Field>
@@ -71,7 +71,7 @@ function CourseForm({ existing }: { existing?: Course | CourseDetail }) {
       <Field label="Description" htmlFor="description" errors={errors.description}>
         <Textarea id="description" name="description" rows={4} maxLength={5000} defaultValue={existing?.description ?? ""} />
       </Field>
-      <div className="grid gap-4 sm:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
         <Field label="Category" htmlFor="categoryId" errors={errors.categoryId} className="sm:col-span-2">
           <Select id="categoryId" name="categoryId" defaultValue={existing?.categoryId ?? ""} key={categories.data?.length}>
             <option value="">No category</option>
@@ -86,7 +86,7 @@ function CourseForm({ existing }: { existing?: Course | CourseDetail }) {
           <Input id="credits" name="credits" type="number" min={0} max={30} required defaultValue={existing?.credits ?? 4} />
         </Field>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Starts" htmlFor="startDate" errors={errors.startDate}>
           <Input id="startDate" name="startDate" type="date" defaultValue={day(existing?.startDate)} />
         </Field>
@@ -94,7 +94,7 @@ function CourseForm({ existing }: { existing?: Course | CourseDetail }) {
           <Input id="endDate" name="endDate" type="date" defaultValue={day(existing?.endDate)} />
         </Field>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <p className="mb-1.5 text-sm font-medium text-ink">Colour</p>
           <div className="flex gap-2" role="radiogroup" aria-label="Course colour">
@@ -139,7 +139,7 @@ function CourseForm({ existing }: { existing?: Course | CourseDetail }) {
         <fieldset>
           <legend className="mb-2 text-sm font-medium text-ink">Teachers</legend>
           <p className="mb-2 text-xs text-muted">The first teacher you tick becomes the primary teacher. You can change staffing later.</p>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {teachers.data.map((t) => (
               <label key={t.id} className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-line px-3 py-2.5 text-sm hover:bg-primary-50/60 has-[:checked]:border-primary has-[:checked]:bg-primary-50">
                 <input type="checkbox" name="teacherIds" value={t.id} className="h-4 w-4 accent-[#6C5CE7]" />

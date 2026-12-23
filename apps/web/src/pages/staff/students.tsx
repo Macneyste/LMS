@@ -211,7 +211,7 @@ export function StudentDetailPage({ actions, aside }: { actions?: (student: { id
         return (
           <>
             <PageHeader title={s.fullName} subtitle="Student profile" backHref={`/${user.segment}/students`} action={actions?.(s)} />
-            <div className="grid gap-5 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
               <div className="space-y-5">
                 <Card className="p-6 text-center">
                   <Avatar name={s.fullName} src={s.avatarUrl} size={88} ring className="mx-auto" />

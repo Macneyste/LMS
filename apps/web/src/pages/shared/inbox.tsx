@@ -255,7 +255,7 @@ export function SearchPage() {
             const items = toSuggestions(r, user.segment);
             if (!items.length) return <EmptyState icon={<Search />} title="No matches" description="Try a different word." />;
             return (
-              <div className="grid gap-5 lg:grid-cols-2">
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
                 {groups.map(({ type, label, Icon, cls }) => {
                   const list = items.filter((i) => i.type === type);
                   if (!list.length) return null;

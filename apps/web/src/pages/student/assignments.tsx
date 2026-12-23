@@ -99,7 +99,7 @@ export function StudentAssignmentsPage() {
           page.data.length === 0 ? (
             <EmptyState icon={<ClipboardList />} title={tab === "pending" ? "You're all caught up!" : "Nothing here yet"} />
           ) : (
-            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
               {page.data.map((a) => (
                 <AssignmentCard key={a.id} assignment={a} href={`/student/assignments/${a.id}`} timeZone={user.timeZone} tab={tab} />
               ))}
@@ -198,7 +198,7 @@ export function StudentAssignmentDetailPage() {
         return (
           <>
             <PageHeader title={a.title} subtitle={a.course.title} backHref="/student/assignments" />
-            <div className="grid gap-5 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
               <div className="space-y-5 lg:col-span-2">
                 <Card className="p-5 sm:p-6">
                   <div className="flex flex-wrap items-center gap-2">
@@ -210,7 +210,7 @@ export function StudentAssignmentDetailPage() {
                   <h2 className="mt-3 text-lg font-semibold text-ink">{a.title}</h2>
                   <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink-soft">{a.description || "No description provided."}</p>
                   {a.instructions ? <p className="mt-3 whitespace-pre-line rounded-xl bg-background p-4 text-sm leading-relaxed text-ink-soft">{a.instructions}</p> : null}
-                  <dl className="mt-5 grid gap-3 sm:grid-cols-3">
+                  <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
                     <div className="rounded-xl bg-background p-3">
                       <dt className="flex items-center gap-1.5 text-xs text-muted">
                         <CalendarClock className="h-3.5 w-3.5" /> Due

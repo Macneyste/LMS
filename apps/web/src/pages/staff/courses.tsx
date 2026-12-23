@@ -117,7 +117,7 @@ export function StaffCoursesPage() {
           page.data.length === 0 ? (
             <EmptyState icon={<BookOpen />} title="No courses found" description={admin ? "Create a course to get started." : "Courses assigned to you will appear here."} />
           ) : (
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {page.data.map((c) => (
                 <ManagedCourseCard key={c.id} course={c} href={`${base}/${c.id}`} />
               ))}
@@ -376,7 +376,7 @@ export function CourseManagePage({ actions, aside }: { actions?: (course: Course
         return (
           <>
             <PageHeader title={c.title} subtitle={`${c.code} · Course management`} backHref={`/${user.segment}/courses`} action={actions?.(c)} />
-            <div className="grid gap-5 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
               <div className="space-y-5 lg:col-span-2">
                 <Card className="p-5">
                   <div className="flex items-start gap-4">
@@ -516,7 +516,7 @@ function LessonForm({ course, modules, lesson, moduleId }: { course: CourseDetai
       }}
     >
       <FormMessage state={save.isError ? { ok: false, message: Object.keys(errors).length ? "Please correct the highlighted fields." : errorMessage(save.error) } : null} />
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Field label="Lesson title" htmlFor="title" errors={errors.title} className="sm:col-span-2">
           <Input id="title" name="title" required maxLength={160} defaultValue={lesson?.title} />
         </Field>

@@ -180,7 +180,7 @@ export function AdminTeachersPage() {
           rows.length === 0 ? (
             <EmptyState icon={<Users />} title="No teachers found" />
           ) : (
-            <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {rows.map((t) => {
                 const taught = byTeacher.get(t.id) ?? [];
                 const enrolled = taught.reduce((n, c) => n + c.studentCount, 0);
@@ -257,7 +257,7 @@ function PersonForm({ role }: { role: PersonRole }) {
       }}
     >
       <FormMessage state={create.isError ? { ok: false, message: Object.keys(errors).length ? "Please correct the highlighted fields." : errorMessage(create.error) } : null} />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="First name" htmlFor="firstName" errors={errors.firstName}>
           <Input id="firstName" name="firstName" required maxLength={80} autoComplete="off" />
         </Field>
@@ -305,7 +305,7 @@ function PersonForm({ role }: { role: PersonRole }) {
       {courses.data?.length ? (
         <fieldset>
           <legend className="mb-2 text-sm font-medium text-ink">{role === "STUDENT" ? "Enroll in courses" : "Assign to courses"}</legend>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {courses.data
               .filter((c) => c.status !== "ARCHIVED")
               .map((c) => (
@@ -427,7 +427,7 @@ function AccountPanel({ userId, role }: { userId: string; role: PersonRole }) {
                     save.mutate(body);
                   }}
                 >
-                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                     <Field label="First name" htmlFor="acc-first" errors={errors.firstName}>
                       <Input id="acc-first" name="firstName" defaultValue={p.firstName} required maxLength={80} />
                     </Field>
@@ -452,7 +452,7 @@ function AccountPanel({ userId, role }: { userId: string; role: PersonRole }) {
                     </>
                   ) : (
                     <>
-                      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                         <Field label="Title" htmlFor="acc-title" errors={errors.title}>
                           <Input id="acc-title" name="title" defaultValue={p.teacherProfile?.title ?? ""} maxLength={24} />
                         </Field>
@@ -664,7 +664,7 @@ export function AdminTeacherDetailPage() {
       {(t) => (
         <>
           <PageHeader title={`${t.teacherProfile?.title ? `${t.teacherProfile.title} ` : ""}${t.fullName}`} subtitle="Teacher profile" backHref="/admin/teachers" />
-          <div className="grid gap-5 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
             <div className="space-y-5">
               <Card className="p-6 text-center">
                 <Avatar name={t.fullName} src={t.avatarUrl} size={88} ring className="mx-auto" />

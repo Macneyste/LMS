@@ -56,7 +56,7 @@ export function AdminDashboardPage() {
               href="/admin/attendance"
             />
           </section>
-          <div className="mt-5 grid gap-5 lg:grid-cols-12">
+          <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12">
             <ScheduleCard
               className="lg:col-span-7 xl:col-span-5"
               items={today.data ?? []}
@@ -85,7 +85,7 @@ export function AdminDashboardPage() {
               {d.recentActivity.length === 0 ? (
                 <EmptyState icon={<Activity />} title="No activity yet" />
               ) : (
-                <ul className="mt-3 grid gap-x-6 divide-y divide-line/70 md:grid-cols-2 md:divide-y-0">
+                <ul className="mt-3 grid grid-cols-1 gap-x-6 divide-y divide-line/70 md:grid-cols-2 md:divide-y-0">
                   {d.recentActivity.slice(0, 10).map((a, i) => (
                     <li key={a.id} className={cn("flex items-center justify-between gap-3 py-2.5 text-[13px]", i > 1 && "md:border-t md:border-line/70")}>
                       <span className="min-w-0 truncate">

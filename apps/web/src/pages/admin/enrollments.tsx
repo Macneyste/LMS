@@ -145,10 +145,10 @@ export function AdminEnrollmentsPage() {
   return (
     <>
       <PageHeader title="Enrollments" subtitle="Enroll students in courses and manage their status" backHref="/admin/dashboard" />
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <form
-            className="mb-4 grid gap-2 sm:grid-cols-[1fr_1fr_140px_auto]"
+            className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1fr_140px_auto]"
             onSubmit={(e) => {
               e.preventDefault();
               const d = new FormData(e.currentTarget);

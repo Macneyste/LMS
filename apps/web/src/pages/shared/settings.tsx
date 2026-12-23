@@ -73,7 +73,7 @@ export function SettingsOverviewPage() {
   return (
     <>
       <PageHeader title="Profile" subtitle="Manage your profile and preferences" backHref={`/${user.segment}/dashboard`} mobileAction={<SettingsMenu items={list.map((s) => ({ label: s.label, href: s.href }))} />} />
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <Card className="h-fit p-6 text-center">
           <Avatar name={user.name} src={user.avatarUrl} size={96} ring className="mx-auto" />
           <h2 className="mt-4 text-lg font-bold text-ink">{user.name}</h2>
@@ -197,7 +197,7 @@ export function ProfileSettingsPage() {
       <Card className="p-5 sm:p-6">
         <form onSubmit={onSubmit} className="space-y-4" noValidate>
           <FormMessage state={form.status} />
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="First name" htmlFor="firstName" errors={err(form, "firstName")}>
               <Input id="firstName" autoComplete="given-name" {...form.register("firstName")} />
             </Field>
@@ -521,7 +521,7 @@ export function PlatformSettingsPage() {
         {(s) => (
           <>
             <SaveGroup group="Institution" onSubmit={(d) => ({ institution: { name: text(d, "name"), shortName: nullable(d, "shortName"), supportEmail: text(d, "supportEmail"), website: nullable(d, "website"), address: nullable(d, "address"), phone: nullable(d, "phone") } })}>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Name" htmlFor="name"><Input id="name" name="name" defaultValue={s.institution.name} required /></Field>
                 <Field label="Short name" htmlFor="shortName"><Input id="shortName" name="shortName" defaultValue={s.institution.shortName ?? ""} /></Field>
                 <Field label="Support email" htmlFor="supportEmail"><Input id="supportEmail" name="supportEmail" type="email" defaultValue={s.institution.supportEmail} required /></Field>
@@ -531,7 +531,7 @@ export function PlatformSettingsPage() {
               <Field label="Address" htmlFor="address"><Textarea id="address" name="address" rows={2} defaultValue={s.institution.address ?? ""} /></Field>
             </SaveGroup>
             <SaveGroup group="Academic" onSubmit={(d) => ({ academic: { currentTermName: text(d, "currentTermName"), defaultTimezone: text(d, "defaultTimezone"), weekStartsOn: num(d, "weekStartsOn"), allowStudentMessaging: d.has("allowStudentMessaging") } })}>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Current term" htmlFor="currentTermName"><Input id="currentTermName" name="currentTermName" defaultValue={s.academic.currentTermName} required /></Field>
                 <Field label="Week starts on" htmlFor="weekStartsOn">
                   <Select id="weekStartsOn" name="weekStartsOn" defaultValue={s.academic.weekStartsOn}>
@@ -576,13 +576,13 @@ export function PlatformSettingsPage() {
             <SaveGroup group="Notifications" onSubmit={(d) => ({ notifications: { emailEnabled: d.has("emailEnabled"), pushEnabled: d.has("pushEnabled"), deadlineReminderHours: num(d, "deadlineReminderHours"), classReminderMinutes: num(d, "classReminderMinutes") } })}>
               <Toggle name="emailEnabled" defaultChecked={s.notifications.emailEnabled} label="Send email notifications" />
               <Toggle name="pushEnabled" defaultChecked={s.notifications.pushEnabled} label="Send push notifications" />
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Deadline reminder (hours before)" htmlFor="deadlineReminderHours"><Input id="deadlineReminderHours" name="deadlineReminderHours" type="number" min={1} max={168} defaultValue={s.notifications.deadlineReminderHours} /></Field>
                 <Field label="Class reminder (minutes before)" htmlFor="classReminderMinutes"><Input id="classReminderMinutes" name="classReminderMinutes" type="number" min={5} max={1440} defaultValue={s.notifications.classReminderMinutes} /></Field>
               </div>
             </SaveGroup>
             <SaveGroup group="Security" onSubmit={(d) => ({ security: { sessionDays: num(d, "sessionDays"), maxFailedLogins: num(d, "maxFailedLogins"), lockMinutes: num(d, "lockMinutes") } })}>
-              <div className="grid gap-4 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <Field label="Session length (days)" htmlFor="sessionDays"><Input id="sessionDays" name="sessionDays" type="number" min={1} max={90} defaultValue={s.security.sessionDays} /></Field>
                 <Field label="Failed sign-ins before lock" htmlFor="maxFailedLogins"><Input id="maxFailedLogins" name="maxFailedLogins" type="number" min={3} max={20} defaultValue={s.security.maxFailedLogins} /></Field>
                 <Field label="Lock duration (minutes)" htmlFor="lockMinutes"><Input id="lockMinutes" name="lockMinutes" type="number" min={1} max={1440} defaultValue={s.security.lockMinutes} /></Field>

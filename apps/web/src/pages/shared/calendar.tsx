@@ -135,7 +135,7 @@ function EventDialog({ open, onClose, date, existing }: { open: boolean; onClose
         <Field label="Title" htmlFor="ev-title" errors={err(form, "title")}>
           <Input id="ev-title" {...form.register("title")} />
         </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Type" htmlFor="ev-type">
             <Select id="ev-type" {...form.register("type")}>
               {types.map((t) => (
@@ -158,7 +158,7 @@ function EventDialog({ open, onClose, date, existing }: { open: boolean; onClose
             </Field>
           ) : null}
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Starts" htmlFor="ev-start" errors={err(form, "start") ?? err(form, "startsAt")}>
             <Input id="ev-start" type="datetime-local" {...form.register("start")} />
           </Field>
@@ -228,7 +228,7 @@ export function CalendarPage() {
           const eventDays = new Set(items.map((e) => dateKey(e.start, tz)));
           const dayEvents = items.filter((e) => dateKey(e.start, tz) === selected);
           return (
-            <div className="grid gap-5 lg:grid-cols-5">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-5">
               <Card className="p-5 lg:col-span-3">
                 <MonthCalendar month={month} selected={selected} today={today} eventDays={eventDays} basePath={`/${user.segment}/calendar`} />
               </Card>

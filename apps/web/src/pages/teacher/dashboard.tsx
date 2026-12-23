@@ -42,7 +42,7 @@ export function TeacherDashboardPage() {
               href="/teacher/attendance"
             />
           </section>
-          <div className="mt-5 grid gap-5 lg:grid-cols-12">
+          <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12">
             <ScheduleCard
               className="lg:col-span-7 xl:col-span-5"
               items={d.todayClasses}

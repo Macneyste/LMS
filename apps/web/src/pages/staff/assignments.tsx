@@ -173,7 +173,7 @@ export function StaffAssignmentsPage() {
               return <EmptyState icon={<ClipboardList />} title={tab === "drafts" ? "No drafts" : tab === "upcoming" ? "No upcoming assignments" : "No past assignments"} />;
             }
             return (
-              <ul className="grid gap-3 lg:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                 {shown.map((a) => (
                   <li key={a.id}>
                     <AssignmentRow a={a} href={`${base}/${a.id}`} timeZone={user.timeZone} />
@@ -254,7 +254,7 @@ function AssignmentForm({ existing, defaultCourse }: { existing?: Assignment; de
       <Field label="Instructions" htmlFor="instructions" errors={errors.instructions}>
         <Textarea id="instructions" name="instructions" rows={6} maxLength={20_000} defaultValue={existing?.instructions ?? ""} />
       </Field>
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Field label="Due" htmlFor="dueDate" errors={errors.dueDate}>
           <Input id="dueDate" name="dueDate" type="datetime-local" required defaultValue={existing ? isoToLocalInput(existing.dueDate, tz) : `${shiftDateKey(todayKey(tz), 7)}T23:59`} />
         </Field>
@@ -520,7 +520,7 @@ export function StaffAssignmentDetailPage() {
                 </ButtonLink>
               }
             />
-            <div className="grid gap-5 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
               <div className="space-y-5 lg:col-span-2">
                 <Card className="p-5 sm:p-6">
                   <div className="flex flex-wrap items-center gap-2">

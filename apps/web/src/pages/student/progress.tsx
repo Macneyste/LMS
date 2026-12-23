@@ -47,7 +47,7 @@ export function StudentAttendancePage() {
             { label: "Total", value: s.total, className: "text-ink" },
           ];
           return (
-            <div className="grid gap-5 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
               <div className="space-y-5">
                 <Card className="p-6">
                   <RingProgress value={rate} className="mx-auto h-44 w-44" label="Attendance this month">
@@ -152,7 +152,7 @@ export function StudentGradesPage() {
             </ul>
           );
           return (
-            <div className="grid gap-5 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
               <div className="space-y-5">
                 <Card className="flex items-center gap-4 p-5">
                   <div className="min-w-0 flex-1">
@@ -210,7 +210,7 @@ export function StudentProgressPage() {
           const message = snapshot.completed >= 75 ? "Excellent progress!" : snapshot.completed >= 40 ? "Good progress!" : "Keep going!";
           const active = (courses.data ?? []).filter((c) => c.enrollmentStatus !== "DROPPED");
           return (
-            <div className="grid gap-5 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
               <div className="space-y-5 lg:col-span-1">
                 <Card className="p-5">
                   <CardHeader title="Overall Progress" />
@@ -301,7 +301,7 @@ export function StudentAchievementsPage() {
           const locked = a.items.filter((i) => !i.earned);
           const featured = earned.slice(0, 8);
           return (
-            <div className="grid gap-5 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
               <div className="space-y-5">
                 <Card className="bg-brand-gradient relative overflow-hidden border-0 p-5 text-white">
                   <div className="relative z-10 max-w-[60%]">
@@ -357,7 +357,7 @@ export function StudentAchievementsPage() {
                 {locked.length ? (
                   <section>
                     <h2 className="mb-3 text-base font-semibold text-ink">Locked</h2>
-                    <ul className="grid gap-3 sm:grid-cols-2">
+                    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       {locked.map((b) => (
                         <li key={b.id} className="flex items-center gap-3.5 rounded-2xl border border-line/70 bg-card p-3.5 shadow-card">
                           <BadgeMedal icon={b.icon} color={b.color} size="sm" locked />

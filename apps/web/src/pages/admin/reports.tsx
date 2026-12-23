@@ -66,7 +66,7 @@ export function AdminReportsPage() {
       />
       <TabLinks className="mb-4" tabs={REPORT_KINDS.map((k) => ({ label: LABELS[k], href: tabHref(k), active: k === kind }))} />
       <form
-        className="mb-5 grid gap-2 sm:grid-cols-[1fr_160px_160px_auto]"
+        className="mb-5 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_160px_160px_auto]"
         onSubmit={(e) => {
           e.preventDefault();
           const d = new FormData(e.currentTarget);

@@ -54,7 +54,7 @@ export function StaffAttendancePage() {
   return (
     <>
       <PageHeader title="Attendance" subtitle="Take attendance and track participation" backHref={`/${user.segment}/dashboard`} />
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <div className="space-y-5">
           <Card className="p-5 text-center">
             <QueryState query={summary}>
@@ -262,7 +262,7 @@ export function TakeAttendancePage() {
       {(c) => (
         <>
           <PageHeader title="Take Attendance" subtitle={`${c.course.title} · ${c.title}`} backHref={`/${user.segment}/attendance`} />
-          <div className="grid gap-5 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
             <div className="lg:col-span-2">
               <QueryState query={roster}>
                 {(r) =>

@@ -102,7 +102,7 @@ export function StudentCourseDetailPage() {
         return (
           <>
             <PageHeader title={c.title} subtitle={c.code} backHref="/student/courses" />
-            <div className="grid gap-5 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
               <div className="space-y-5 lg:col-span-2">
                 <Card className="p-5 sm:p-6">
                   <div className="flex items-start gap-4">
@@ -245,7 +245,7 @@ export function StudentLessonPage() {
         return (
           <>
             <PageHeader title={l.title} subtitle={`${l.module.course.title} · ${l.module.title}`} backHref={`/student/courses/${l.module.course.id}`} />
-            <div className="grid gap-5 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
               <div className="lg:col-span-2">
                 {video ? (
                   video.kind === "embed" ? (

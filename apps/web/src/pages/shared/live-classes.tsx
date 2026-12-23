@@ -246,7 +246,7 @@ export function LiveClassDetailPage() {
                 ) : undefined
               }
             />
-            <div className="grid gap-5 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
               <div className="space-y-5 lg:col-span-2">
                 <Card className="p-5 sm:p-6">
                   <div className="flex items-start gap-4">
@@ -262,7 +262,7 @@ export function LiveClassDetailPage() {
                     </div>
                   </div>
                   {c.description ? <p className="mt-4 text-sm leading-relaxed text-ink-soft">{c.description}</p> : null}
-                  <dl className="mt-5 grid gap-3 sm:grid-cols-2">
+                  <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div className="flex items-center gap-3 rounded-xl bg-background p-3">
                       <CalendarDays className="h-5 w-5 text-primary" />
                       <div>
@@ -410,7 +410,7 @@ function ClassForm({ existing }: { existing?: LiveClass }) {
         <Field label="Class title" htmlFor="title" errors={err(form, "title")}>
           <Input id="title" placeholder="e.g. Binary Search Trees" {...form.register("title")} />
         </Field>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Field label="Date" htmlFor="date" errors={err(form, "date")}>
             <Input id="date" type="date" {...form.register("date")} />
           </Field>
