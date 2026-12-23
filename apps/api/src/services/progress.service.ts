@@ -1,4 +1,5 @@
-import { computeStreak, percentage, SOCKET_EVENTS, type LearningActivityType } from "@learnova/constants";
+import { computeStreak, percentage, SOCKET_EVENTS } from "@learnova/constants";
+import type { LearningActivityType } from "../generated/prisma/enums";
 import type { LessonProgressInput } from "@learnova/validation";
 import { prisma, type Db } from "../lib/prisma";
 import { realtime } from "../lib/realtime";

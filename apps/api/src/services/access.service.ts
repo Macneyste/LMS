@@ -14,7 +14,7 @@ import { ApiError } from "../utils/http";
 
 type Actor = Pick<AuthUser, "id" | "role">;
 
-const VISIBLE_ENROLLMENT = { in: ["ACTIVE", "COMPLETED"] } as const;
+const VISIBLE_ENROLLMENT: { in: ("ACTIVE" | "COMPLETED")[] } = { in: ["ACTIVE", "COMPLETED"] };
 
 export async function teacherCourseIds(teacherId: string, db: Db = prisma): Promise<string[]> {
   const rows = await db.courseTeacher.findMany({ where: { teacherId }, select: { courseId: true } });
