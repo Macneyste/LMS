@@ -117,7 +117,8 @@ export interface ManagedUser extends UserSummary {
   phone: string | null;
   lastLoginAt: ISODate | null;
   createdAt: ISODate;
-  number?: string | null;
+  /** Student, teacher or admin number. */
+  identifier?: string | null;
 }
 
 // ---------------------------------------------------------------------------
