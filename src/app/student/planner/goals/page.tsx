@@ -10,7 +10,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { TabLinks } from "@/components/ui/tabs";
 import { requireRole } from "@/lib/auth";
-import { daysUntil, formatDate } from "@/lib/dates";
+import { daysUntilKey, formatDate } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import type { GoalStatus, StudyGoal } from "@/lib/types";
 import { cn, percent } from "@/lib/utils";
@@ -82,7 +82,7 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
             <ul className="space-y-3">
               {list.map((g) => {
                 const value = percent(Number(g.current_value), Number(g.target_value));
-                const left = daysUntil(`${g.target_date}T23:59:59`, user.timeZone);
+                const left = daysUntilKey(g.target_date, user.timeZone);
                 return (
                   <li key={g.id}>
                     <Link href={`/student/planner/goals/${g.id}`} className="group block rounded-2xl border border-line/70 bg-card p-4 shadow-card hover:border-primary/30">

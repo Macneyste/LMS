@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { requireRole } from "@/lib/auth";
-import { daysUntil, formatDate, formatDateTime } from "@/lib/dates";
+import { daysUntilKey, formatDate, formatDateTime } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import type { StudyGoal } from "@/lib/types";
 import { percent, pluralize } from "@/lib/utils";
@@ -25,7 +25,7 @@ export default async function GoalDetail({ params }: { params: Promise<{ goalId:
   const current = Number(goal.current_value);
   const target = Number(goal.target_value);
   const value = percent(current, target);
-  const left = daysUntil(`${goal.target_date}T23:59:59`, user.timeZone);
+  const left = daysUntilKey(goal.target_date, user.timeZone);
   const done = goal.status === "completed";
 
   return (

@@ -142,3 +142,12 @@ export function isoToLocalInput(value: DateInput | null | undefined, timeZone: s
 }
 
 export { addDays, endOfDay };
+
+/** Calendar days from today (in `timeZone`) until a `yyyy-MM-dd` date key. */
+export function daysUntilKey(key: string, timeZone: string) {
+  const toUtc = (k: string) => {
+    const [y, m, d] = k.split("-").map(Number);
+    return Date.UTC(y, m - 1, d);
+  };
+  return Math.round((toUtc(key) - toUtc(todayKey(timeZone))) / 86_400_000);
+}
