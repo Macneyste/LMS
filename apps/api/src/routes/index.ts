@@ -1,5 +1,8 @@
 import { Router } from "express";
 import { authRouter } from "../controllers/auth.controller";
+import { modulesRouter, lessonsRouter } from "../controllers/content.controller";
+import { categoriesRouter, coursesRouter } from "../controllers/courses.controller";
+import { enrollmentsRouter } from "../controllers/enrollments.controller";
 import { studentsRouter, teachersRouter, usersRouter } from "../controllers/people.controller";
 
 /** Mounts every resource router under /api/v1. */
@@ -9,3 +12,8 @@ apiRouter.use("/auth", authRouter);
 apiRouter.use("/users", usersRouter);
 apiRouter.use("/students", studentsRouter);
 apiRouter.use("/teachers", teachersRouter);
+apiRouter.use("/courses", coursesRouter);
+apiRouter.use("/course-categories", categoriesRouter);
+apiRouter.use("/modules", modulesRouter);
+apiRouter.use("/lessons", lessonsRouter);
+apiRouter.use("/enrollments", enrollmentsRouter);
