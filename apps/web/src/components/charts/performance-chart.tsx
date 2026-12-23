@@ -37,10 +37,12 @@ export function PerformanceChart({
   const min = values.length ? Math.max(0, Math.floor((Math.min(...values) - 15) / 10) * 10) : 0;
 
   const renderDot = (props: DotProps) => {
-    const { cx, cy, index, value } = props;
+    const { cx, cy, index } = props;
+    // Area points carry [baseline, value] pairs, so read the score from the row itself.
+    const value = index == null ? null : data[index]?.value;
     if (cx == null || cy == null || value == null) return <g key={`dot-${index}`} />;
     if (index === lastIndex) {
-      const text = Math.round(Number(value)).toString();
+      const text = Math.round(value).toString();
       return (
         <g key={`dot-${index}`}>
           <circle cx={cx} cy={cy} r={10} fill={color} fillOpacity={0.15} />
