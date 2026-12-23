@@ -6,7 +6,7 @@ import { colors, tones } from "@learnova/design-tokens";
 import { BarChart } from "@/components/bar-chart";
 import { CourseIcon } from "@/components/icons";
 import { QueryView, Screen } from "@/components/screen";
-import { Body, Card, Empty, Heading, IconTile, Muted, ProgressBar, Row, SectionHeader, StatTile } from "@/components/ui";
+import { Body, Card, Empty, IconTile, Muted, ProgressBar, Row, SectionHeader, StatTile } from "@/components/ui";
 import { api } from "@/lib/api";
 import { formatShortDate, greetingFor, humanize, toneOf } from "@/lib/format";
 import { useMe } from "@/lib/session";
