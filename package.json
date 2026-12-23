@@ -1,38 +1,35 @@
 {
   "name": "learnova",
-  "version": "0.1.0",
   "private": true,
-  "description": "Learnova — a role-based Learning Management System built with Next.js and Supabase.",
-  "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint",
-    "typecheck": "tsc --noEmit"
+  "version": "1.0.0",
+  "description": "Learnova learning management system: web, mobile and API in one workspace.",
+  "license": "UNLICENSED",
+  "packageManager": "npm@11.20.0",
+  "engines": {
+    "node": ">=22.12"
   },
-  "dependencies": {
-    "@date-fns/tz": "^1.5.0",
-    "@supabase/ssr": "^0.12.7",
-    "@supabase/supabase-js": "^2.121.0",
-    "clsx": "^2.1.1",
-    "date-fns": "^4.4.0",
-    "lucide-react": "^1.96.0",
-    "next": "16.5.3",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "recharts": "^3.11.3",
-    "server-only": "^0.0.1",
-    "tailwind-merge": "^3.7.3",
-    "zod": "^4.6.7"
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c magenta,cyan \"npm run dev -w @learnova/api\" \"npm run dev -w @learnova/web\"",
+    "dev:api": "npm run dev -w @learnova/api",
+    "dev:web": "npm run dev -w @learnova/web",
+    "dev:mobile": "npm run start -w @learnova/mobile",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "db:migrate": "npm run db:migrate -w @learnova/api",
+    "db:deploy": "npm run db:deploy -w @learnova/api",
+    "db:seed": "npm run db:seed -w @learnova/api",
+    "db:reset": "npm run db:reset -w @learnova/api",
+    "db:studio": "npm run db:studio -w @learnova/api",
+    "e2e": "npm run e2e -w @learnova/web"
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^10",
-    "eslint-config-next": "16.5.3",
-    "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "concurrently": "^10.1.0",
+    "typescript": "~5.9.3"
   }
 }
