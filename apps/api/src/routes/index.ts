@@ -3,6 +3,7 @@ import { authRouter } from "../controllers/auth.controller";
 import { modulesRouter, lessonsRouter } from "../controllers/content.controller";
 import { categoriesRouter, coursesRouter } from "../controllers/courses.controller";
 import { enrollmentsRouter } from "../controllers/enrollments.controller";
+import { integrationsRouter, liveClassesRouter, recordingsRouter } from "../controllers/live-classes.controller";
 import { studentsRouter, teachersRouter, usersRouter } from "../controllers/people.controller";
 
 /** Mounts every resource router under /api/v1. */
@@ -17,3 +18,6 @@ apiRouter.use("/course-categories", categoriesRouter);
 apiRouter.use("/modules", modulesRouter);
 apiRouter.use("/lessons", lessonsRouter);
 apiRouter.use("/enrollments", enrollmentsRouter);
+apiRouter.use("/live-classes", liveClassesRouter);
+apiRouter.use("/recordings", recordingsRouter);
+apiRouter.use("/integrations", integrationsRouter);
