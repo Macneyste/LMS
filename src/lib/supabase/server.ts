@@ -9,8 +9,9 @@ import { requireSupabaseEnv } from "@/lib/env";
  * Create a new client per request — never share one between requests.
  */
 export async function createClient() {
-  const { url, key } = requireSupabaseEnv();
+  // Read cookies first: this marks the route as dynamic before any config check.
   const cookieStore = await cookies();
+  const { url, key } = requireSupabaseEnv();
 
   return createServerClient(url, key, {
     cookies: {
