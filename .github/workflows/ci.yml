@@ -1,0 +1,121 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      e2e:
+        description: Run the Playwright end-to-end suite
+        type: boolean
+        default: false
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Typecheck, lint and unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Shared package tests
+        run: npm test -w @learnova/constants -w @learnova/validation
+      - name: Web unit tests
+        run: npm test -w @learnova/web
+      - name: Mobile unit tests
+        run: npm test -w @learnova/mobile -- --ci
+      - name: Web build
+        run: npm run build -w @learnova/web
+
+  api:
+    name: API tests (PostgreSQL)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: learnova_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/learnova_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm test -w @learnova/api
+      - run: npm run build -w @learnova/api
+
+  e2e:
+    name: Playwright (all roles, all viewports)
+    if: github.event_name == 'workflow_dispatch' && inputs.e2e
+    needs: [checks, api]
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: learnova
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 20
+    env:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/learnova
+      # Throwaway values for a disposable CI database; never reused anywhere.
+      JWT_ACCESS_SECRET: ci-access-${{ github.run_id }}-${{ github.run_attempt }}-0123456789abcdef
+      JWT_REFRESH_SECRET: ci-refresh-${{ github.run_id }}-${{ github.run_attempt }}-0123456789abcdef
+      SEED_USER_PASSWORD: ci-${{ github.run_id }}-Seed!
+      E2E_PASSWORD: ci-${{ github.run_id }}-Seed!
+      STORAGE_DRIVER: local
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm run db:deploy && npm run db:seed
+      - run: npm run build -w @learnova/api
+      - name: Start API and web
+        run: |
+          (cd apps/api && node dist/server.js > ../../api.log 2>&1 &)
+          (cd apps/web && npx vite --port 5173 --strictPort > ../../web.log 2>&1 &)
+          npx wait-on -t 60000 http://localhost:4000/health http://localhost:5173
+      - run: npm run e2e
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results
+          path: |
+            tests/results
+            docs/screenshots
+            api.log
+            web.log
+          if-no-files-found: ignore
