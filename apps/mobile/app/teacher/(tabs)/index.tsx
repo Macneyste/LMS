@@ -1,15 +1,23 @@
 import { Text, View } from "react-native";
 import { router } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, CalendarCheck, ClipboardCheck, Users } from "lucide-react-native";
+import { BookOpen, CalendarCheck, CalendarDays, ClipboardCheck, FolderOpen, Settings, Users } from "lucide-react-native";
 import { tones } from "@learnova/design-tokens";
 import { CourseIcon } from "@/components/icons";
 import { HomeActions } from "@/components/home-actions";
 import { QueryView, Screen } from "@/components/screen";
+import { Shortcuts } from "@/components/shortcuts";
 import { Avatar, Badge, Body, Card, Empty, Heading, IconTile, Muted, ProgressBar, Row, SectionHeader, StatTile } from "@/components/ui";
 import { api } from "@/lib/api";
 import { dueLabel, formatShortDate, formatTime, greetingFor, priorityTone, toneOf } from "@/lib/format";
 import { useMe } from "@/lib/session";
+
+const shortcuts = [
+  { href: "/teacher/courses", label: "Courses", icon: BookOpen, tone: tones.primary },
+  { href: "/teacher/calendar", label: "Calendar", icon: CalendarDays, tone: tones.info },
+  { href: "/teacher/resources", label: "Resources", icon: FolderOpen, tone: tones.success },
+  { href: "/teacher/settings", label: "Settings", icon: Settings, tone: tones.warning },
+] as const;
 
 export default function TeacherHome() {
   const me = useMe();
@@ -38,6 +46,8 @@ export default function TeacherHome() {
                 <StatTile label="Attendance" value={d.stats.attendanceRate == null ? "—" : `${d.stats.attendanceRate}%`} hint="Your classes" bg={tones.success.bg} icon={<CalendarCheck color={tones.success.fg} size={20} />} />
               </View>
             </View>
+
+            <Shortcuts items={shortcuts} />
 
             <SectionHeader title="Today's Classes" action="All classes" onAction={() => router.push("/teacher/classes")} />
             {d.todayClasses.length === 0 ? (
