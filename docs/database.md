@@ -181,7 +181,7 @@ These rules back up the API's own validation. They do not replace it.
 | --- | --- |
 | `npm run db:migrate` | Development: create and apply a migration after editing the schema |
 | `npm run db:deploy` | Staging and production: apply pending migrations. Never creates migrations |
-| `npm run db:reset` | Development only: drop the database, re-apply every migration and seed. **It deletes all data** |
+| `npm run db:reset` | Development only: drop the database and re-apply every migration. Run `db:seed` afterwards. **It deletes all data** |
 
 In Docker Compose the `migrate` service runs `prisma migrate deploy` before the
 API starts. Never run `db:reset` or `migrate dev` against a database that holds
