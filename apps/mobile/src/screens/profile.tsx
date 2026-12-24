@@ -13,7 +13,7 @@ import { api, errorMessage } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { err, useApiForm } from "@/lib/forms";
 import { useMe, segmentOf } from "@/lib/session";
-import { pickImage, uploadFile } from "@/lib/upload";
+import { pickImage, takePhoto, uploadFile } from "@/lib/upload";
 
 /** Profile for every role: photo, contact details and sign-out. The role itself is never editable here. */
 export function ProfileScreen() {
@@ -24,8 +24,8 @@ export function ProfileScreen() {
   const number = me.studentProfile?.studentNumber ?? me.teacherProfile?.teacherNumber ?? me.adminProfile?.adminNumber ?? null;
 
   const avatar = useMutation({
-    mutationFn: async () => {
-      const file = await pickImage();
+    mutationFn: async (source: "camera" | "library") => {
+      const file = source === "camera" ? await takePhoto({ square: true }) : await pickImage();
       if (!file) return null;
       const ref = await uploadFile(file, "AVATAR");
       return api.profile.setAvatar(ref.id);
@@ -43,7 +43,18 @@ export function ProfileScreen() {
   return (
     <Screen title="Profile">
       <Card className="items-center gap-2 py-6">
-        <Pressable accessibilityRole="button" accessibilityLabel="Change profile photo" onPress={() => avatar.mutate()} disabled={avatar.isPending}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Change profile photo"
+          onPress={() =>
+            Alert.alert("Profile photo", undefined, [
+              { text: "Take photo", onPress: () => avatar.mutate("camera") },
+              { text: "Choose from library", onPress: () => avatar.mutate("library") },
+              { text: "Cancel", style: "cancel" },
+            ])
+          }
+          disabled={avatar.isPending}
+        >
           <Avatar name={me.fullName} url={me.avatarUrl} size={88} />
           <View className="absolute bottom-0 right-0 h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-primary">
             <Camera color="#fff" size={15} />
