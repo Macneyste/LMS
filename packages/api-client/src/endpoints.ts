@@ -64,6 +64,8 @@ export function createEndpoints(http: Http) {
       remove: (id: string) => http.delete(`/courses/${id}`),
       publish: (id: string, published = true) => http.post<T.Course>(`/courses/${id}/publish`, { published }),
       archive: (id: string) => http.post<T.Course>(`/courses/${id}/archive`),
+      setThumbnail: (id: string, fileId: string) => http.post<T.Course>(`/courses/${id}/thumbnail`, { fileId }),
+      removeThumbnail: (id: string) => http.delete<T.Course>(`/courses/${id}/thumbnail`),
       setTeachers: (id: string, teacherIds: string[], primaryTeacherId?: string) => http.post<T.Course>(`/courses/${id}/teachers`, { teacherIds, primaryTeacherId }),
       students: (id: string, q: Q = {}) => http.get<Record<string, unknown>[]>(`/courses/${id}/students${qs(q)}`),
       modules: (id: string) => http.get<T.CourseModule[]>(`/courses/${id}/modules`),

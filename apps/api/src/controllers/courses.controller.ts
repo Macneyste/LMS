@@ -230,6 +230,30 @@ r.post("/:id/archive", { summary: "Archive a course (read-only, records kept)", 
   return serializeCourse(course);
 });
 
+r.post("/:id/thumbnail", { summary: "Use an uploaded image (purpose COURSE_THUMBNAIL) as the course thumbnail", roles: ["ADMIN"], body: z.object({ fileId: z.uuid() }), status: 200 }, async ({ params, body, user, req }) => {
+  if (!(await prisma.course.findUnique({ where: { id: params.id }, select: { id: true } }))) throw ApiError.notFound("Course");
+  const file = await prisma.file.findUnique({ where: { id: body.fileId } });
+  if (!file || file.ownerId !== user.id || file.purpose !== "COURSE_THUMBNAIL" || file.deletedAt || file.scanStatus === "INFECTED") {
+    throw ApiError.validation({ fields: { fileId: "Upload a thumbnail image first" } });
+  }
+  const course = await prisma.course.update({
+    where: { id: params.id },
+    data: { thumbnailUrl: `/api/v1/files/${file.id}/content` },
+    include: { ...teacherInclude, category: true },
+  });
+  realtime.toCourse(course.id, SOCKET_EVENTS.COURSE_UPDATED, { courseId: course.id });
+  await audit({ actorId: user.id, action: "course.thumbnail_updated", entityType: "Course", entityId: course.id, metadata: { fileId: file.id }, req });
+  return serializeCourse(course);
+});
+
+r.delete("/:id/thumbnail", { summary: "Remove the course thumbnail", roles: ["ADMIN"], status: 200 }, async ({ params, user, req }) => {
+  if (!(await prisma.course.findUnique({ where: { id: params.id }, select: { id: true } }))) throw ApiError.notFound("Course");
+  const course = await prisma.course.update({ where: { id: params.id }, data: { thumbnailUrl: null }, include: { ...teacherInclude, category: true } });
+  realtime.toCourse(course.id, SOCKET_EVENTS.COURSE_UPDATED, { courseId: course.id });
+  await audit({ actorId: user.id, action: "course.thumbnail_removed", entityType: "Course", entityId: course.id, req });
+  return serializeCourse(course);
+});
+
 r.post("/:id/teachers", { summary: "Set the teachers assigned to a course", roles: ["ADMIN"], body: courseTeachersSchema, status: 200 }, async ({ params, body, user, req }) => {
   const course = await prisma.course.findUnique({ where: { id: params.id }, include: { teachers: true } });
   if (!course) throw ApiError.notFound("Course");

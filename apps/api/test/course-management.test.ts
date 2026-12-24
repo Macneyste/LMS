@@ -1,5 +1,13 @@
+import request from "supertest";
 import { beforeAll, describe, expect, it } from "vitest";
-import { as, bearer, USERS } from "./helpers";
+import { app, as, bearer, USERS } from "./helpers";
+
+// A valid 1x1 PNG, so the server's content sniffing accepts it as an image.
+const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64");
+
+function upload(token: string, purpose: string, file: Buffer, filename: string, contentType: string) {
+  return request(app).post(`/api/v1/files?purpose=${purpose}`).set("Authorization", `Bearer ${token}`).attach("file", file, { filename, contentType });
+}
 
 let admin: Awaited<ReturnType<typeof bearer>>;
 let mehta: Awaited<ReturnType<typeof bearer>>;
@@ -85,6 +93,27 @@ describe("course management", () => {
 
     expect((await as(rahul.token).post(`/courses/${courseId}/modules`, { title: "Student module" })).status).toBe(403);
     expect((await as(rahul.token).patch(`/lessons/${publishedLesson}`, { title: "Renamed by a student" })).status).toBe(403);
+  });
+
+  it("sets and removes a course thumbnail from an uploaded image", async () => {
+    const image = await upload(admin.token, "COURSE_THUMBNAIL", PNG, "cover.png", "image/png");
+    expect(image.status).toBe(201);
+    const fileId = image.body.data.id;
+
+    expect((await as(iyer.token).post(`/courses/${courseId}/thumbnail`, { fileId })).status).toBe(403);
+    const avatar = await upload(admin.token, "AVATAR", PNG, "me.png", "image/png");
+    const wrong = await as(admin.token).post(`/courses/${courseId}/thumbnail`, { fileId: avatar.body.data.id });
+    expect(wrong.status).toBe(422);
+    expect(wrong.body.error.details.fields).toHaveProperty("fileId");
+
+    const set = await as(admin.token).post(`/courses/${courseId}/thumbnail`, { fileId });
+    expect(set.status).toBe(200);
+    expect(set.body.data.thumbnailUrl).toMatch(new RegExp(`/api/v1/files/${fileId}/content$`));
+    expect((await as(rahul.token).get(`/files/${fileId}`)).status).toBe(200);
+
+    const cleared = await as(admin.token).delete(`/courses/${courseId}/thumbnail`);
+    expect(cleared.status).toBe(200);
+    expect(cleared.body.data.thumbnailUrl).toBeNull();
   });
 
   it("reports lesson completion to staff only", async () => {
