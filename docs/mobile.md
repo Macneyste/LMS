@@ -143,6 +143,7 @@ the main screens:
 | `03-student-assignment-draft` | Open an assignment and save a draft submission |
 | `04-teacher-attendance` | The grading queue, and the attendance controls on a past class roster |
 | `05-admin-users-courses` | Search users, open a user, browse courses |
+| `06-messages` | Start a conversation with a teacher and send a message |
 
 Run them on an emulator or device with a development or preview build
 installed. The accounts must exist in the database (run the seed):
