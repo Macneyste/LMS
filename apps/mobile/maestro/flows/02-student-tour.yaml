@@ -1,0 +1,49 @@
+appId: edu.learnova.app
+name: Student opens every student screen
+env:
+  EMAIL: ananya.sharma@learnova.edu
+---
+- runFlow: ../subflows/login.yaml
+- extendedWaitUntil:
+    visible: "Today's Schedule"
+    timeout: 20000
+- assertVisible: "Ananya"
+- assertVisible: "My Courses"
+
+- tapOn:
+    id: "shortcut-calendar"
+- assertVisible: "Calendar"
+- tapOn: "Go back"
+
+- tapOn:
+    id: "shortcut-attendance"
+- assertVisible: "By course"
+- tapOn: "Go back"
+
+- tapOn:
+    id: "shortcut-progress"
+- assertVisible: "Performance"
+- tapOn: "Go back"
+
+- tapOn:
+    id: "shortcut-grades"
+- assertVisible: "Cumulative GPA"
+- tapOn: "Go back"
+
+- tapOn:
+    id: "shortcut-badges"
+- assertVisible: ".*badges earned"
+- tapOn: "Go back"
+
+- tapOn: "Planner"
+- assertVisible: "Study Planner"
+- assertVisible: "Study Goals"
+
+- tapOn: "Assignments"
+- assertVisible: "To do"
+- tapOn: "Graded"
+- tapOn: "Submitted"
+
+- tapOn: "Profile"
+- assertVisible: "Student"
+- assertVisible: "Sign out"

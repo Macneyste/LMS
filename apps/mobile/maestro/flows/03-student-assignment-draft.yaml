@@ -1,0 +1,29 @@
+appId: edu.learnova.app
+name: Student saves an assignment draft
+env:
+  EMAIL: ananya.sharma@learnova.edu
+---
+- runFlow: ../subflows/login.yaml
+- extendedWaitUntil:
+    visible: "Upcoming Assignments"
+    timeout: 20000
+- tapOn: "Assignments"
+- assertVisible: "To do"
+# Open the first assignment still to do (rows read "<course> · Due …" or "… · Overdue …").
+- tapOn:
+    text: ".* · (Due|Overdue).*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Instructions|Your work|Your grade"
+    timeout: 15000
+- runFlow:
+    when:
+      visible: "Your work"
+    commands:
+      - tapOn: "Answer"
+      - inputText: "Draft from the Maestro flow"
+      - hideKeyboard
+      - tapOn: "Save draft"
+      - extendedWaitUntil:
+          visible: "Draft saved."
+          timeout: 15000
