@@ -384,16 +384,37 @@ c.get("/", { summary: "List course categories" }, () =>
   prisma.courseCategory.findMany({ orderBy: { name: "asc" }, include: { _count: { select: { courses: true } } } }),
 );
 
-c.post("/", { summary: "Create a course category", roles: ["ADMIN"], body: categorySchema }, async ({ body }) =>
-  prisma.courseCategory.create({ data: { ...body, slug: slugify(body.name) } }),
-);
+/** Names and slugs are unique; report a clash as a field error rather than a bare conflict. */
+async function assertCategoryNameFree(name: string, exceptId?: string) {
+  const slug = slugify(name);
+  const clash = await prisma.courseCategory.findFirst({
+    where: { OR: [{ name: { equals: name, mode: "insensitive" } }, { slug }], ...(exceptId ? { id: { not: exceptId } } : {}) },
+    select: { id: true },
+  });
+  if (clash) throw ApiError.validation({ fields: { name: "A category with this name already exists" } });
+  return slug;
+}
 
-c.patch("/:id", { summary: "Rename a course category", roles: ["ADMIN"], body: categorySchema.partial() }, async ({ params, body }) =>
-  prisma.courseCategory.update({ where: { id: params.id }, data: { ...body, ...(body.name ? { slug: slugify(body.name) } : {}) } }),
-);
+c.post("/", { summary: "Create a course category", roles: ["ADMIN"], body: categorySchema }, async ({ body, user, req }) => {
+  const slug = await assertCategoryNameFree(body.name);
+  const category = await prisma.courseCategory.create({ data: { ...body, slug } });
+  await audit({ actorId: user.id, action: "category.created", entityType: "CourseCategory", entityId: category.id, metadata: { name: category.name }, req });
+  return category;
+});
 
-c.delete("/:id", { summary: "Delete a course category (courses keep their data)", roles: ["ADMIN"] }, async ({ params }) => {
+c.patch("/:id", { summary: "Rename a course category", roles: ["ADMIN"], body: categorySchema.partial() }, async ({ params, body, user, req }) => {
+  if (!(await prisma.courseCategory.findUnique({ where: { id: params.id }, select: { id: true } }))) throw ApiError.notFound("Category");
+  const slug = body.name ? await assertCategoryNameFree(body.name, params.id) : undefined;
+  const category = await prisma.courseCategory.update({ where: { id: params.id }, data: { ...body, ...(slug ? { slug } : {}) } });
+  await audit({ actorId: user.id, action: "category.updated", entityType: "CourseCategory", entityId: category.id, metadata: { name: category.name }, req });
+  return category;
+});
+
+c.delete("/:id", { summary: "Delete a course category (courses keep their data)", roles: ["ADMIN"] }, async ({ params, user, req }) => {
+  const category = await prisma.courseCategory.findUnique({ where: { id: params.id }, select: { id: true, name: true } });
+  if (!category) throw ApiError.notFound("Category");
   await prisma.courseCategory.delete({ where: { id: params.id } });
+  await audit({ actorId: user.id, action: "category.deleted", entityType: "CourseCategory", entityId: category.id, metadata: { name: category.name }, req });
   return undefined;
 });
 
