@@ -63,11 +63,12 @@ export async function createSocketServer(httpServer: HttpServer): Promise<Server
     }
   });
 
-  io.on("connection", async (socket) => {
+  io.on("connection", (socket) => {
     const user = socket.data.user as AuthUser;
-    await socket.join([socketRooms.user(user.id), socketRooms.role(user.role)]);
-    const courses = await visibleCourseIds(user);
-    if (courses) await socket.join(courses.map(socketRooms.course));
+    void socket.join([socketRooms.user(user.id), socketRooms.role(user.role)]);
+    // Every handler is registered before anything is awaited, so events a
+    // client sends straight after connecting (rejoining a conversation after a
+    // reconnect, for example) are never dropped.
 
     socket.on(SOCKET_CLIENT_EVENTS.SUBSCRIBE_COURSE, async (courseId: unknown, ack?: Ack) => {
       try {
@@ -114,6 +115,11 @@ export async function createSocketServer(httpServer: HttpServer): Promise<Server
       }
     }, 60_000);
     socket.on("disconnect", () => clearInterval(timer));
+
+    // Course rooms need a database query, so they are joined last.
+    visibleCourseIds(user)
+      .then((courses) => (courses ? socket.join(courses.map(socketRooms.course)) : undefined))
+      .catch((err: unknown) => logger.error({ err, userId: user.id }, "could not join course rooms"));
   });
 
   attachRealtime(io);
