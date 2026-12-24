@@ -3,7 +3,7 @@ import { Alert, Pressable, Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileText, Paperclip, X } from "lucide-react-native";
+import { Camera, FileText, Paperclip, X } from "lucide-react-native";
 import type { Assignment, FileRef } from "@learnova/shared-types";
 import { colors, tones } from "@learnova/design-tokens";
 import { QueryView, Screen } from "@/components/screen";
@@ -11,7 +11,7 @@ import { Badge, Banner, Body, Button, Card, Heading, Input, Muted } from "@/comp
 import { api, errorMessage } from "@/lib/api";
 import { dueLabel, formatDate, formatTime, humanize, priorityTone, toneOf } from "@/lib/format";
 import { useMe } from "@/lib/session";
-import { pickDocuments, uploadFile } from "@/lib/upload";
+import { pickDocuments, takePhoto, uploadFile, type PickedFile } from "@/lib/upload";
 
 export default function StudentAssignmentDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -116,11 +116,17 @@ function SubmitForm({ a }: { a: Assignment }) {
   const [uploading, setUploading] = useState(false);
   const [status, setStatus] = useState<{ ok: boolean; message: string } | null>(null);
 
-  const attach = async () => {
-    const picked = await pickDocuments(true);
+  const attach = async (source: "files" | "camera") => {
+    setStatus(null);
+    let picked: PickedFile[];
+    try {
+      picked = source === "camera" ? [await takePhoto()].filter((f): f is PickedFile => f !== null) : await pickDocuments(true);
+    } catch (e) {
+      setStatus({ ok: false, message: errorMessage(e) });
+      return;
+    }
     if (!picked.length) return;
     setUploading(true);
-    setStatus(null);
     try {
       for (const file of picked) {
         const ref = await uploadFile(file, "SUBMISSION_ATTACHMENT", a.courseId);
@@ -157,9 +163,14 @@ function SubmitForm({ a }: { a: Assignment }) {
       {files.map((f) => (
         <FileChip key={f.id} file={f} onRemove={() => setFiles((prev) => prev.filter((x) => x.id !== f.id))} />
       ))}
-      <Button variant="secondary" icon={<Paperclip color={colors.ink} size={18} />} onPress={() => void attach()} loading={uploading}>
-        {uploading ? "Uploading…" : "Attach files"}
-      </Button>
+      <View className="flex-row gap-3">
+        <Button variant="secondary" className="flex-1" icon={<Paperclip color={colors.ink} size={18} />} onPress={() => void attach("files")} loading={uploading}>
+          {uploading ? "Uploading…" : "Attach files"}
+        </Button>
+        <Button variant="secondary" className="flex-1" icon={<Camera color={colors.ink} size={18} />} onPress={() => void attach("camera")} disabled={uploading}>
+          Take photo
+        </Button>
+      </View>
       <View className="flex-row gap-3">
         <Button variant="ghost" className="flex-1" onPress={() => save.mutate(false)} loading={save.isPending && save.variables === false} disabled={uploading}>
           Save draft
