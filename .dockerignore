@@ -1,0 +1,22 @@
+**/node_modules
+**/dist
+**/.data
+**/.expo
+**/coverage
+**/*.log
+.git
+.github
+.env
+**/.env
+!.env.example
+legacy
+docs
+tests/results
+tests/.auth
+# The mobile app is built by EAS; images only need its manifest for npm ci.
+apps/mobile/*
+!apps/mobile/package.json
+# Regenerated inside the image by `prisma generate`.
+apps/api/src/generated
+infrastructure/nginx/certs
+backups
