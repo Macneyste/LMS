@@ -67,6 +67,26 @@ export interface ApiErrorBody {
 // People
 // ---------------------------------------------------------------------------
 
+export interface CourseCategory {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  _count?: { courses: number };
+}
+
+export interface AuditLogEntry {
+  id: string;
+  action: string;
+  entityType: string;
+  entityId: string | null;
+  ipAddress: string | null;
+  userAgent: string | null;
+  metadata: Record<string, unknown> | null;
+  createdAt: string;
+  actor: UserSummary | null;
+}
+
 export interface UserSummary {
   id: string;
   firstName: string;

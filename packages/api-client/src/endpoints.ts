@@ -71,7 +71,10 @@ export function createEndpoints(http: Http) {
       modules: (id: string) => http.get<T.CourseModule[]>(`/courses/${id}/modules`),
       addModule: (id: string, body: object) => http.post<T.CourseModule>(`/courses/${id}/modules`, body),
       completion: (id: string) => http.get<{ students: number; lessons: { id: string; title: string; module: string; completed: number; rate: number }[] }>(`/courses/${id}/completion`),
-      categories: () => http.get<{ id: string; name: string; slug: string }[]>("/course-categories"),
+      categories: () => http.get<T.CourseCategory[]>("/course-categories"),
+      createCategory: (body: { name: string; description?: string | null }) => http.post<T.CourseCategory>("/course-categories", body),
+      updateCategory: (id: string, body: { name?: string; description?: string | null }) => http.patch<T.CourseCategory>(`/course-categories/${id}`, body),
+      removeCategory: (id: string) => http.delete(`/course-categories/${id}`),
     },
     content: {
       updateModule: (id: string, body: object) => http.patch<T.CourseModule>(`/modules/${id}`, body),
@@ -212,7 +215,7 @@ export function createEndpoints(http: Http) {
       system: () => http.get<Record<string, unknown>>("/settings/system"),
       updateSystem: (body: object) => http.patch<Record<string, unknown>>("/settings/system", body),
       terms: () => http.get<Record<string, unknown>[]>("/academic-terms"),
-      auditLogs: (q: Q = {}) => http.page<Record<string, unknown>>(`/audit-logs${qs(q)}`),
+      auditLogs: (q: Q = {}) => http.page<T.AuditLogEntry>(`/audit-logs${qs(q)}`),
     },
     reports: {
       get: (kind: string, q: Q = {}) => http.get<T.ReportData>(`/reports/${kind}${qs(q)}`),
