@@ -7,6 +7,11 @@ describe("mobileHref", () => {
     expect(mobileHref("student", "/lessons/l1")).toBe("/student/lessons/l1");
   });
 
+  it("opens a teacher's live class roster from calendar links", () => {
+    expect(mobileHref("teacher", "/live-classes/lc1")).toBe("/teacher/classes/lc1");
+    expect(mobileHref("student", "/live-classes/lc1")).toBeNull();
+  });
+
   it("sends submission links to the assignment", () => {
     expect(mobileHref("teacher", "/assignments/a1/submissions")).toBe("/teacher/assignments/a1");
   });
