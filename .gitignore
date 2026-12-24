@@ -68,3 +68,7 @@ CLAUDE.md
 # generated Prisma client
 apps/api/src/generated/
 apps/api/.data/
+
+# Local TLS certificates and database backups
+infrastructure/nginx/certs/
+backups/
