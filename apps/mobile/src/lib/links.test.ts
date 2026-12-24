@@ -22,9 +22,18 @@ describe("mobileHref", () => {
     expect(mobileHref("admin", "/messages/c2")).toBe("/admin/messages/c2");
   });
 
+  it("opens the teacher and administrator screens", () => {
+    expect(mobileHref("teacher", "/resources")).toBe("/teacher/resources");
+    expect(mobileHref("teacher", "/students/s1")).toBe("/teacher/students/s1");
+    expect(mobileHref("admin", "/enrollments")).toBe("/admin/enrollments");
+    expect(mobileHref("admin", "/calendar")).toBe("/admin/calendar");
+    expect(mobileHref("admin", "/reports")).toBe("/admin/reports");
+  });
+
   it("ignores links with no mobile screen", () => {
     expect(mobileHref("student", "/settings/privacy")).toBeNull();
-    expect(mobileHref("admin", "/reports")).toBeNull();
+    expect(mobileHref("admin", "/audit-logs")).toBeNull();
+    expect(mobileHref("student", "/reports")).toBeNull();
     expect(mobileHref("teacher", "https://example.com")).toBeNull();
     expect(mobileHref("student", null)).toBeNull();
   });
