@@ -11,8 +11,14 @@ describe("mobileHref", () => {
     expect(mobileHref("teacher", "/assignments/a1/submissions")).toBe("/teacher/assignments/a1");
   });
 
+  it("opens conversations for every role", () => {
+    expect(mobileHref("student", "/messages/c1")).toBe("/student/messages/c1");
+    expect(mobileHref("teacher", "/messages")).toBe("/teacher/messages");
+    expect(mobileHref("admin", "/messages/c2")).toBe("/admin/messages/c2");
+  });
+
   it("ignores links with no mobile screen", () => {
-    expect(mobileHref("student", "/messages/c1")).toBeNull();
+    expect(mobileHref("student", "/settings/privacy")).toBeNull();
     expect(mobileHref("admin", "/reports")).toBeNull();
     expect(mobileHref("teacher", "https://example.com")).toBeNull();
     expect(mobileHref("student", null)).toBeNull();
