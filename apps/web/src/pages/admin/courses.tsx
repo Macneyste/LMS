@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Archive, Eye, EyeOff, Pencil, Trash2 } from "lucide-react";
+import { Archive, Eye, EyeOff, ImagePlus, Pencil, Trash2 } from "lucide-react";
 import type { Course, CourseDetail } from "@learnova/shared-types";
 import { CourseIcon, courseIconKeys } from "@/components/icons";
 import { PageHeader } from "@/components/layout/page-header";
@@ -11,8 +11,10 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { FormMessage } from "@/components/ui/form-message";
 import { QueryState } from "@/components/ui/query-state";
+import { Spinner } from "@/components/ui/spinner";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { api, errorMessage, fieldErrors } from "@/lib/api";
+import type { ActionState } from "@/lib/types";
 import { cn, toneOf } from "@/lib/utils";
 import { CourseManagePage } from "../staff/courses";
 
@@ -298,6 +300,83 @@ function StaffingPanel({ course }: { course: CourseDetail }) {
   );
 }
 
+function ThumbnailPanel({ course }: { course: CourseDetail }) {
+  const qc = useQueryClient();
+  const [status, setStatus] = useState<ActionState | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const refresh = () => qc.invalidateQueries({ queryKey: ["courses"] });
+  const upload = async (file: File) => {
+    setStatus(null);
+    setUploading(true);
+    try {
+      const saved = await api.files.upload(file, "COURSE_THUMBNAIL", course.id);
+      await api.courses.setThumbnail(course.id, saved.id);
+      await refresh();
+      setStatus({ ok: true, message: "Thumbnail updated." });
+    } catch (e) {
+      setStatus({ ok: false, message: errorMessage(e) });
+    } finally {
+      setUploading(false);
+    }
+  };
+  const remove = useMutation({
+    mutationFn: () => api.courses.removeThumbnail(course.id),
+    onSuccess: async () => {
+      await refresh();
+      setStatus({ ok: true, message: "Thumbnail removed." });
+    },
+    onError: (e) => setStatus({ ok: false, message: errorMessage(e) }),
+  });
+  const tone = toneOf(course.color);
+  return (
+    <Card className="p-5">
+      <CardHeader title="Thumbnail" />
+      <div className="mt-3 overflow-hidden rounded-xl border border-line">
+        {course.thumbnailUrl ? (
+          <img src={course.thumbnailUrl} alt={`${course.title} thumbnail`} className="aspect-video w-full object-cover" />
+        ) : (
+          <div className={cn("flex aspect-video w-full items-center justify-center [&_svg]:h-8 [&_svg]:w-8", tone.bg, tone.text)}>
+            <CourseIcon icon={course.icon} />
+          </div>
+        )}
+      </div>
+      <p className="mt-2 text-xs text-muted">JPEG, PNG or WebP, up to 5 MB.</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-xl bg-primary-light px-3.5 text-[13px] font-semibold text-primary hover:bg-[#e6e2ff]">
+          {uploading ? <Spinner /> : <ImagePlus className="h-4 w-4" />} {uploading ? "Uploading…" : course.thumbnailUrl ? "Replace image" : "Upload image"}
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="sr-only"
+            disabled={uploading}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) void upload(file);
+              e.target.value = "";
+            }}
+          />
+        </label>
+        {course.thumbnailUrl ? (
+          <Button size="sm" variant="ghost" disabled={remove.isPending || uploading} onClick={() => remove.mutate()}>
+            Remove
+          </Button>
+        ) : null}
+      </div>
+      <FormMessage className="mt-3" state={status} />
+    </Card>
+  );
+}
+
 export function AdminCourseDetailPage() {
-  return <CourseManagePage actions={(c) => <CourseActions course={c} />} aside={(c) => <StaffingPanel course={c} />} />;
+  return (
+    <CourseManagePage
+      actions={(c) => <CourseActions course={c} />}
+      aside={(c) => (
+        <>
+          <StaffingPanel course={c} />
+          <ThumbnailPanel course={c} />
+        </>
+      )}
+    />
+  );
 }
