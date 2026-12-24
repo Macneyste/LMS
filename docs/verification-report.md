@@ -47,7 +47,7 @@ something was not run, the report says so.
 | Mobile bundles | `npx expo export --platform android --platform ios` | Android 4,734 modules, iOS 4,737 modules, Hermes bytecode, 8.6 MB each |
 | Secret scan of the web build and both mobile bundles | Search for JWTs, database URLs, the seed password, S3, LiveKit, JWT and SMTP secrets, and private keys | Nothing found |
 | OpenAPI document | `npm run openapi -w @learnova/api` | 146 paths and 198 operations; the committed file matches |
-| GitHub Actions CI | `.github/workflows/ci.yml` | Passed on `db7b8b5`: typecheck, lint and unit tests, plus API tests on PostgreSQL. The Playwright job runs on demand only and was skipped. |
+| GitHub Actions CI | `.github/workflows/ci.yml` | Passed on `11d2411`: typecheck, lint and unit tests, plus API tests on PostgreSQL. The Playwright job runs on demand only and was skipped. |
 
 ### What the Playwright page checks cover
 
