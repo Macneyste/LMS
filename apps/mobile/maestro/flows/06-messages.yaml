@@ -1,0 +1,31 @@
+appId: edu.learnova.app
+name: Student messages a teacher
+env:
+  EMAIL: ananya.sharma@learnova.edu
+---
+- runFlow: ../subflows/login.yaml
+- extendedWaitUntil:
+    visible: "Upcoming Assignments"
+    timeout: 20000
+# The header button reads "Messages" or "Messages, <n> unread".
+- tapOn:
+    text: "Messages.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Search conversations"
+    timeout: 15000
+- tapOn: "New message"
+- tapOn: "Search people"
+- inputText: "Mehta"
+- tapOn:
+    text: "Message .*Mehta"
+    index: 0
+- extendedWaitUntil:
+    visible: "Write a message"
+    timeout: 15000
+- tapOn: "Message"
+- inputText: "Hello from the Maestro flow"
+- tapOn: "Send"
+- extendedWaitUntil:
+    visible: "Hello from the Maestro flow"
+    timeout: 15000
