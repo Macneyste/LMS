@@ -1,16 +1,17 @@
 import { useEffect, useRef } from "react";
-import { Alert, View } from "react-native";
+import { Alert, Pressable, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useEvent } from "expo";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, ExternalLink, FileText } from "lucide-react-native";
+import { CheckCircle2, CloudDownload, ExternalLink, FileText, HardDriveDownload } from "lucide-react-native";
 import type { LessonDetail } from "@learnova/shared-types";
 import { colors } from "@learnova/design-tokens";
 import { QueryView, Screen } from "@/components/screen";
 import { Body, Button, Card, Heading, Muted, Row } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api";
+import { openDownload, saveForOffline, useDownloads } from "@/lib/offline";
 
 export default function LessonScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -66,29 +67,7 @@ function Lesson({ l }: { l: LessonDetail }) {
         {l.content ? <Body className="mt-2 leading-6">{l.content}</Body> : null}
       </Card>
 
-      {l.resources.length ? (
-        <Card className="gap-2">
-          <Heading className="text-[15px]">Resources</Heading>
-          {l.resources.map((r) => (
-            <Row
-              key={r.id}
-              className="p-3"
-              accessibilityLabel={r.title}
-              onPress={async () => {
-                try {
-                  const url = r.file ? (await api.files.signedUrl(r.file.id)).url : r.url;
-                  if (url) await WebBrowser.openBrowserAsync(url);
-                } catch (e) {
-                  Alert.alert("Resource not available", errorMessage(e));
-                }
-              }}
-            >
-              <FileText color={colors.primary} size={18} />
-              <Body className="flex-1 font-medium text-ink">{r.title}</Body>
-            </Row>
-          ))}
-        </Card>
-      ) : null}
+      {l.resources.length ? <Resources l={l} /> : null}
 
       <Button onPress={() => complete.mutate()} loading={complete.isPending} disabled={done} icon={done ? <CheckCircle2 color="#fff" size={18} /> : undefined}>
         {done ? "Completed" : "Mark as complete"}
@@ -136,5 +115,66 @@ function Player({ url, lessonId, startAt }: { url: string; lessonId: string; sta
     <View className="overflow-hidden rounded-card bg-night">
       <VideoView player={player} style={{ width: "100%", aspectRatio: 16 / 9 }} fullscreenOptions={{ enable: true }} allowsPictureInPicture nativeControls />
     </View>
+  );
+}
+
+type LessonResource = LessonDetail["resources"][number];
+
+/** Lesson resources. Files can be saved to the device and then open without a connection. */
+function Resources({ l }: { l: LessonDetail }) {
+  const downloads = useDownloads();
+  const saved = new Map((downloads.data ?? []).map((d) => [d.fileId, d]));
+  const save = useMutation({
+    mutationFn: (r: LessonResource) =>
+      saveForOffline({ fileId: r.file!.id, title: r.title, courseTitle: l.module.course.title, name: r.file!.originalName, mimeType: r.file!.mimeType, size: r.file!.size }),
+    onSuccess: (d) => Alert.alert("Saved for offline", `${d.title} is in Downloads on your profile.`),
+    onError: (e) => Alert.alert("Download failed", errorMessage(e)),
+  });
+
+  const open = async (r: LessonResource) => {
+    try {
+      const local = r.file ? saved.get(r.file.id) : undefined;
+      if (local) return await openDownload(local);
+      const url = r.file ? (await api.files.signedUrl(r.file.id)).url : r.url;
+      if (url) await WebBrowser.openBrowserAsync(url);
+    } catch (e) {
+      Alert.alert("Resource not available", errorMessage(e));
+    }
+  };
+
+  return (
+    <Card className="gap-2">
+      <Heading className="text-[15px]">Resources</Heading>
+      {l.resources.map((r) => {
+        const offline = r.file ? saved.has(r.file.id) : false;
+        const saving = save.isPending && save.variables?.id === r.id;
+        return (
+          <Row key={r.id} className="p-3" accessibilityLabel={offline ? `${r.title}, saved on this device` : r.title} onPress={() => void open(r)}>
+            <FileText color={colors.primary} size={18} />
+            <Body className="flex-1 font-medium text-ink">{r.title}</Body>
+            {r.file ? (
+              offline ? (
+                <View accessible accessibilityLabel="Saved offline" className="h-9 w-9 items-center justify-center">
+                  <HardDriveDownload color={colors.success600} size={18} />
+                </View>
+              ) : (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Save ${r.title} for offline reading`}
+                  accessibilityState={{ busy: saving }}
+                  disabled={save.isPending}
+                  onPress={() => save.mutate(r)}
+                  hitSlop={8}
+                  className="h-9 w-9 items-center justify-center rounded-[12px]"
+                  style={{ opacity: save.isPending && !saving ? 0.5 : 1 }}
+                >
+                  <CloudDownload color={saving ? colors.mutedLight : colors.primary} size={18} />
+                </Pressable>
+              )
+            ) : null}
+          </Row>
+        );
+      })}
+    </Card>
   );
 }
