@@ -1,13 +1,13 @@
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Alert, Pressable, Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { AttendanceStatus } from "@learnova/shared-types";
+import type { AttendanceStatus, LiveClass } from "@learnova/shared-types";
 import { tones } from "@learnova/design-tokens";
 import { QueryView, Screen } from "@/components/screen";
-import { Avatar, Banner, Body, Button, Card, Empty, Heading, Muted } from "@/components/ui";
+import { Avatar, Badge, Banner, Body, Button, Card, Empty, Heading, Muted } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api";
-import { formatDate, formatTime } from "@/lib/format";
+import { formatDate, formatTime, humanize } from "@/lib/format";
 import { useMe } from "@/lib/session";
 
 const options: { value: AttendanceStatus; label: string; tone: { fg: string; bg: string } }[] = [
@@ -17,6 +17,41 @@ const options: { value: AttendanceStatus; label: string; tone: { fg: string; bg:
   { value: "EXCUSED", label: "E", tone: tones.info },
 ];
 const names: Record<AttendanceStatus, string> = { PRESENT: "Present", LATE: "Late", ABSENT: "Absent", EXCUSED: "Excused" };
+
+const classTone: Record<string, { fg: string; bg: string }> = { SCHEDULED: tones.info, LIVE: tones.success, COMPLETED: tones.primary, CANCELLED: tones.danger };
+
+/**
+ * Start and end the class. Students are notified when it starts; the video
+ * room itself runs in the web app, which uses LiveKit's browser SDK.
+ */
+function ClassControls({ liveClass }: { liveClass: LiveClass }) {
+  const qc = useQueryClient();
+  const refresh = () => {
+    for (const key of ["attendance", "live-classes", "dashboard", "calendar"]) void qc.invalidateQueries({ queryKey: [key] });
+  };
+  const start = useMutation({
+    mutationFn: () => api.liveClasses.start(liveClass.id),
+    onSuccess: () => {
+      refresh();
+      Alert.alert("Class started", "Your students have been told the class is live. Open the class in the Learnova web app to run the video room.");
+    },
+    onError: (e) => Alert.alert("Class not started", errorMessage(e)),
+  });
+  const end = useMutation({
+    mutationFn: () => api.liveClasses.end(liveClass.id),
+    onSuccess: refresh,
+    onError: (e) => Alert.alert("Class not ended", errorMessage(e)),
+  });
+  const confirmEnd = () =>
+    Alert.alert("End this class?", "Everyone still in the video room is disconnected.", [
+      { text: "Cancel", style: "cancel" },
+      { text: "End class", style: "destructive", onPress: () => end.mutate() },
+    ]);
+
+  if (liveClass.status === "SCHEDULED") return <Button onPress={() => start.mutate()} loading={start.isPending}>Start class</Button>;
+  if (liveClass.status === "LIVE") return <Button variant="danger" onPress={confirmEnd} loading={end.isPending}>End class</Button>;
+  return null;
+}
 
 /** Attendance roster. The API only returns rosters for classes in the teacher's own courses. */
 export default function TakeAttendance() {
@@ -50,10 +85,14 @@ export default function TakeAttendance() {
           return (
             <View className="gap-4">
               <Card className="gap-1">
-                <Heading className="text-[17px]">{liveClass.title}</Heading>
+                <View className="flex-row items-center gap-2">
+                  <Heading className="flex-1 text-[17px]">{liveClass.title}</Heading>
+                  <Badge label={humanize(liveClass.status)} fg={(classTone[liveClass.status] ?? tones.info).fg} bg={(classTone[liveClass.status] ?? tones.info).bg} />
+                </View>
                 <Muted className="text-[13px]">{`${liveClass.course.title} · ${formatDate(liveClass.startTime, me.timezone)}, ${formatTime(liveClass.startTime, me.timezone)}`}</Muted>
                 <Muted>{`${marked} of ${students.length} marked`}</Muted>
               </Card>
+              <ClassControls liveClass={liveClass} />
               <Banner state={status} />
               {students.length === 0 ? (
                 <Empty title="No students enrolled" />
