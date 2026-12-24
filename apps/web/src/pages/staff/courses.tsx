@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, BookOpen, Clock3, Eye, Layers, Pencil, PlayCircle, Plus, Search, Trash2, Users } from "lucide-react";
+import { ArrowDown, ArrowUp, BookOpen, Clock3, Eye, FolderOpen, Layers, Pencil, PlayCircle, Plus, Search, Trash2, Users } from "lucide-react";
 import type { Course, CourseDetail, CourseModule, LessonSummary } from "@learnova/shared-types";
 import { CourseIcon } from "@/components/icons";
 import { PageHeader } from "@/components/layout/page-header";
@@ -93,7 +93,18 @@ export function StaffCoursesPage() {
       <PageHeader
         title={admin ? "Courses" : "My Courses"}
         subtitle={admin ? "Create, publish and staff every course" : "Courses you teach"}
-        action={admin ? <ButtonLink to={`${base}/new`}><Plus className="h-4 w-4" /> New course</ButtonLink> : undefined}
+        action={
+          admin ? (
+            <div className="flex flex-wrap gap-2">
+              <ButtonLink to={`${base}/categories`} variant="outline">
+                <FolderOpen className="h-4 w-4" /> Categories
+              </ButtonLink>
+              <ButtonLink to={`${base}/new`}>
+                <Plus className="h-4 w-4" /> New course
+              </ButtonLink>
+            </div>
+          ) : undefined
+        }
       />
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <TabLinks tabs={STATUS_TABS.map((t) => ({ label: t.label, href: t.value ? `${base}?status=${t.value}` : base, active: status === t.value }))} />
