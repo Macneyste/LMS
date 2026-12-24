@@ -11,20 +11,38 @@ opens another role's screens is redirected to their own home.
 
 | Role | Tabs | Other screens |
 | --- | --- | --- |
-| Student (`app/student`) | Home, Planner, Assignments, Profile | Calendar, Attendance, Progress, Grades, Achievements, Achievement celebration, Notifications, assignment detail and submission, course detail, lesson player |
-| Teacher (`app/teacher`) | Home, Classes, Assignments, Profile | Class roster with attendance, assignment submissions, grading, Notifications |
-| Administrator (`app/admin`) | Home, Users, Courses, Profile | User detail (invite, suspend, reactivate, reset access), course detail (publish, archive), Notifications |
+| Student (`app/student`) | Home, Planner, Assignments, Profile | Calendar, Attendance, Progress, Grades, Achievements, Achievement celebration, assignment detail and submission (files or a camera photo), course detail, lesson player, Downloads (files saved for offline reading) |
+| Teacher (`app/teacher`) | Home, Classes, Assignments, Profile | Class roster with attendance and start/end class, assignment submissions, grading, My courses (materials, students, resources), a student's progress, grades and attendance, Calendar, Resources |
+| Administrator (`app/admin`) | Home, Users, Courses, Profile | User detail (invite, suspend, reactivate, reset access), course detail (publish, archive), Enrollments (enroll, drop), Reports (PDF, Excel and CSV export), Calendar, Platform settings |
+
+Every role also has Messages (conversations, threads, new message),
+Notifications and Settings (notification channels, reminders, privacy). The
+home screen header opens Messages and Notifications, and the profile lists
+them too.
 
 Sign-in and password recovery are in `app/(auth)`. The profile screen edits
 name and contact details, uploads an avatar, and signs out of this device or
 all devices. Nobody can change their role from the app.
 
+What the mobile app does not do yet:
+
+- **Video for live classes.** Teachers can start and end a class from the
+  phone, and students are notified. The video room itself runs in the web
+  app, because the native LiveKit SDK needs a development build and was not
+  added.
+- **Course authoring.** Teachers can read their course materials. Creating
+  or editing modules, lessons and assignments happens in the web app.
+- **Institution details and the grading scale.** Administrators edit these in
+  the web app. The other platform rules can be changed on the phone.
+
 Shared code is in `src/`:
 
 - `src/lib`: API client, session store, SecureStore tokens, Socket.IO, push
-  notifications, date formatting, forms, uploads.
+  notifications, date formatting, forms, uploads, offline downloads, report
+  export.
 - `src/components`: UI kit, charts, screen shell, role layouts.
-- `src/screens`: profile and notifications, which every role uses.
+- `src/screens`: screens every role uses: profile, messages, notifications,
+  calendar and settings.
 
 ## Running in development
 
@@ -61,6 +79,12 @@ npm run lint -w @learnova/mobile
 npm test -w @learnova/mobile          # Jest (jest-expo) + React Native Testing Library
 npx expo export --platform android --platform ios   # from apps/mobile: bundles both platforms
 ```
+
+On Windows, run Expo from a path that starts with an uppercase drive letter
+(`C:\...`), as PowerShell and Command Prompt give it. From a shell whose
+working directory is `c:\...`, Metro cannot resolve the workspace packages
+(`Unable to resolve module @learnova/design-tokens`). If a bundle still fails
+after a dependency change, add `--clear`.
 
 ## Builds with EAS
 
