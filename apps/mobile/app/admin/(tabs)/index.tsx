@@ -1,10 +1,11 @@
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { router } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import { Bell, BookOpen, CalendarCheck, GraduationCap, UserRoundCheck, Users } from "lucide-react-native";
+import { BookOpen, CalendarCheck, GraduationCap, UserRoundCheck, Users } from "lucide-react-native";
 import { colors, tones } from "@learnova/design-tokens";
 import { BarChart } from "@/components/bar-chart";
 import { CourseIcon } from "@/components/icons";
+import { HomeActions } from "@/components/home-actions";
 import { QueryView, Screen } from "@/components/screen";
 import { Body, Card, Empty, IconTile, Muted, ProgressBar, Row, SectionHeader, StatTile } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -22,10 +23,7 @@ export default function AdminHome() {
           <Muted className="text-[13px]">{`${greetingFor(me.timezone)},`}</Muted>
           <Text className="font-bold text-[22px] text-ink">{me.firstName}</Text>
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel="Notifications" onPress={() => router.push("/admin/notifications")} className="h-11 w-11 items-center justify-center rounded-[14px] border border-line bg-card">
-          <Bell color={colors.ink} size={20} />
-          {dashboard.data?.unreadNotifications ? <View className="absolute right-2.5 top-2.5 h-2.5 w-2.5 rounded-full bg-danger" /> : null}
-        </Pressable>
+        <HomeActions segment="admin" unreadNotifications={dashboard.data?.unreadNotifications} />
       </View>
 
       <QueryView query={dashboard}>

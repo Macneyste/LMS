@@ -3,7 +3,7 @@ import { Controller } from "react-hook-form";
 import { Alert, Pressable, Text, View } from "react-native";
 import { router } from "expo-router";
 import { useMutation } from "@tanstack/react-query";
-import { Bell, Camera, ChevronRight, LogOut, ShieldCheck } from "lucide-react-native";
+import { Bell, Camera, ChevronRight, LogOut, MessagesSquare, ShieldCheck } from "lucide-react-native";
 import { ROLE_LABELS } from "@learnova/constants";
 import { profileUpdateSchema } from "@learnova/validation";
 import { colors } from "@learnova/design-tokens";
@@ -72,6 +72,11 @@ export function ProfileScreen() {
           </Card>
         )}
 
+        <Row onPress={() => router.push(`/${segmentOf(me.role)}/messages`)} accessibilityLabel="Messages">
+          <MessagesSquare color={colors.primary} size={20} />
+          <Body className="flex-1 font-medium text-ink">Messages</Body>
+          <ChevronRight color={colors.muted} size={18} />
+        </Row>
         <Row onPress={() => router.push(`/${segmentOf(me.role)}/notifications`)} accessibilityLabel="Notifications">
           <Bell color={colors.primary} size={20} />
           <Body className="flex-1 font-medium text-ink">Notifications</Body>

@@ -1,9 +1,10 @@
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { router } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import { Bell, BookOpen, CalendarCheck, ClipboardCheck, Users } from "lucide-react-native";
-import { colors, tones } from "@learnova/design-tokens";
+import { BookOpen, CalendarCheck, ClipboardCheck, Users } from "lucide-react-native";
+import { tones } from "@learnova/design-tokens";
 import { CourseIcon } from "@/components/icons";
+import { HomeActions } from "@/components/home-actions";
 import { QueryView, Screen } from "@/components/screen";
 import { Avatar, Badge, Body, Card, Empty, Heading, IconTile, Muted, ProgressBar, Row, SectionHeader, StatTile } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -21,10 +22,7 @@ export default function TeacherHome() {
           <Muted className="text-[13px]">{`${greetingFor(me.timezone)},`}</Muted>
           <Text className="font-bold text-[22px] text-ink">{me.teacherProfile?.title ? `${me.teacherProfile.title} ${me.lastName}` : me.firstName}</Text>
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel="Notifications" onPress={() => router.push("/teacher/notifications")} className="h-11 w-11 items-center justify-center rounded-[14px] border border-line bg-card">
-          <Bell color={colors.ink} size={20} />
-          {dashboard.data?.unreadNotifications ? <View className="absolute right-2.5 top-2.5 h-2.5 w-2.5 rounded-full bg-danger" /> : null}
-        </Pressable>
+        <HomeActions segment="teacher" unreadNotifications={dashboard.data?.unreadNotifications} />
       </View>
 
       <QueryView query={dashboard}>
