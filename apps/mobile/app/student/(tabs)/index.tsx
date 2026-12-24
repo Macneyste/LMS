@@ -70,7 +70,7 @@ export default function StudentHome() {
 
             <View className="mt-5 flex-row justify-between">
               {shortcuts.map(({ href, label, icon: Icon, tone }) => (
-                <Pressable key={href} accessibilityRole="link" accessibilityLabel={label} onPress={() => router.push(href)} className="items-center gap-1.5">
+                <Pressable key={href} testID={`shortcut-${label.toLowerCase()}`} accessibilityRole="link" accessibilityLabel={label} onPress={() => router.push(href)} className="items-center gap-1.5">
                   <IconTile bg={tone.bg} size={52}>
                     <Icon color={tone.fg} size={22} />
                   </IconTile>
