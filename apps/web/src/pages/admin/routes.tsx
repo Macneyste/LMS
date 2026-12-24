@@ -20,6 +20,7 @@ export const routes: RouteObject[] = [
   { path: "teachers/:teacherId", ...page(people, "AdminTeacherDetailPage") },
   { path: "courses", ...page(staffCourses, "StaffCoursesPage") },
   { path: "courses/new", ...page(courses, "AdminCourseNewPage") },
+  { path: "courses/categories", ...page(() => import("./categories"), "CourseCategoriesPage") },
   { path: "courses/:courseId", ...page(courses, "AdminCourseDetailPage") },
   { path: "courses/:courseId/edit", ...page(courses, "AdminCourseEditPage") },
   { path: "courses/:courseId/lessons/new", ...page(staffCourses, "LessonEditorPage") },
@@ -33,5 +34,6 @@ export const routes: RouteObject[] = [
   { path: "attendance/:classId", ...page(attendance, "TakeAttendancePage") },
   { path: "grades", ...page(() => import("../staff/grades"), "StaffGradesPage") },
   { path: "reports", ...page(() => import("./reports"), "AdminReportsPage") },
+  { path: "settings/audit-log", ...page(() => import("./audit-log"), "AuditLogPage") },
   ...sharedRoutes("ADMIN"),
 ];

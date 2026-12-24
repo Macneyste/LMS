@@ -7,7 +7,7 @@ const shared = ["live-classes", "calendar", "resources", "messages", "notificati
 const routes: Record<RoleKey, string[]> = {
   student: ["dashboard", "courses", "assignments", "attendance", "grades", "progress", "achievements", "planner", "planner/new", "planner/goals", "planner/goals/new", ...shared],
   teacher: ["dashboard", "courses", "assignments", "assignments?tab=review", "assignments/new", "attendance", "grades", "students", "live-classes/new", ...shared],
-  admin: ["dashboard", "students", "students/new", "teachers", "teachers/new", "courses", "courses/new", "enrollments", "assignments", "attendance", "grades", "reports", "reports?kind=grades", "settings/platform", ...shared],
+  admin: ["dashboard", "students", "students/new", "teachers", "teachers/new", "courses", "courses/new", "courses/categories", "enrollments", "assignments", "attendance", "grades", "reports", "reports?kind=grades", "settings/platform", "settings/audit-log", ...shared],
 };
 
 for (const role of Object.keys(routes) as RoleKey[]) {
