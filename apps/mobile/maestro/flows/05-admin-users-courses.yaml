@@ -1,0 +1,40 @@
+appId: edu.learnova.app
+name: Administrator browses users and courses
+env:
+  EMAIL: admin@learnova.edu
+---
+- runFlow: ../subflows/login.yaml
+- extendedWaitUntil:
+    visible: "Top courses"
+    timeout: 20000
+- assertVisible: "New enrollments"
+
+- tapOn: "Users"
+- assertVisible: "Students"
+- tapOn: "Search"
+- inputText: "ananya"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "Ananya Sharma"
+    timeout: 15000
+- tapOn: "Ananya Sharma"
+- assertVisible: "Account"
+- assertVisible: "Last sign-in"
+- assertNotVisible: "Change role"
+- tapOn: "Go back"
+- tapOn: "Teachers"
+
+- tapOn: "Courses"
+- assertVisible: "Published"
+- tapOn: "Drafts"
+- tapOn: "Archived"
+
+- tapOn: "Profile"
+- assertVisible: "Administrator"
+- tapOn: "Sign out"
+- tapOn:
+    text: "Sign out"
+    index: 1
+- extendedWaitUntil:
+    visible: "Welcome back"
+    timeout: 15000

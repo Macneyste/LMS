@@ -1,0 +1,32 @@
+appId: edu.learnova.app
+name: Teacher opens a class roster and the grading queue
+env:
+  EMAIL: mehta@learnova.edu
+---
+- runFlow: ../subflows/login.yaml
+- extendedWaitUntil:
+    visible: "Today's Classes"
+    timeout: 20000
+- assertVisible: "Waiting for a grade"
+
+- tapOn: "Classes"
+- tapOn: "Past"
+- extendedWaitUntil:
+    visible: ".*(marked|Completed|Scheduled).*"
+    timeout: 15000
+- tapOn:
+    text: ".*(marked|Completed|Scheduled).*"
+    index: 0
+- extendedWaitUntil:
+    visible: ".* of .* marked"
+    timeout: 15000
+- assertVisible: "All present"
+- assertVisible: "Save attendance"
+- tapOn: "Go back"
+
+- tapOn: "Assignments"
+- assertVisible: "To grade"
+- tapOn: "Published"
+
+- tapOn: "Profile"
+- assertVisible: "Teacher"
