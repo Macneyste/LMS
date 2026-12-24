@@ -141,3 +141,54 @@ describe("course management", () => {
     expect((await as(admin.token).get(`/courses/${empty.body.data.id}`)).status).toBe(404);
   });
 });
+
+describe("course categories and the audit log", () => {
+  const name = `Category ${Date.now().toString(36)}`;
+  let categoryId: string;
+  let courseId: string;
+
+  it("lets only an administrator create a category, with unique names", async () => {
+    expect((await as(mehta.token).post("/course-categories", { name: `${name} by teacher` })).status).toBe(403);
+    const created = await as(admin.token).post("/course-categories", { name, description: "Made by the category test" });
+    expect(created.status).toBe(201);
+    categoryId = created.body.data.id;
+
+    const clash = await as(admin.token).post("/course-categories", { name: name.toUpperCase() });
+    expect(clash.status).toBe(422);
+    expect(clash.body.error.details.fields).toHaveProperty("name");
+  });
+
+  it("renames a category and counts its courses", async () => {
+    const course = await as(admin.token).post("/courses", { title: "Categorised course", code: `CAT-${Date.now().toString(36).toUpperCase()}`, categoryId });
+    expect(course.status).toBe(201);
+    courseId = course.body.data.id;
+
+    const renamed = await as(admin.token).patch(`/course-categories/${categoryId}`, { name: `${name} renamed` });
+    expect(renamed.status).toBe(200);
+    expect(renamed.body.data.slug).toMatch(/-renamed$/);
+
+    const list = await as(admin.token).get("/course-categories");
+    const row = list.body.data.find((c: { id: string }) => c.id === categoryId);
+    expect(row._count.courses).toBe(1);
+  });
+
+  it("deleting a category keeps its courses, uncategorised", async () => {
+    expect((await as(mehta.token).delete(`/course-categories/${categoryId}`)).status).toBe(403);
+    expect((await as(admin.token).delete(`/course-categories/${categoryId}`)).status).toBe(204);
+    const course = await as(admin.token).get(`/courses/${courseId}`);
+    expect(course.status).toBe(200);
+    expect(course.body.data.categoryId).toBeNull();
+    expect((await as(admin.token).delete(`/course-categories/${categoryId}`)).status).toBe(404);
+  });
+
+  it("records category changes in the audit log, which only administrators can read", async () => {
+    const log = await as(admin.token).get("/audit-logs?action=category.&pageSize=100");
+    expect(log.status).toBe(200);
+    const mine = log.body.data.filter((e: { entityId: string }) => e.entityId === categoryId).map((e: { action: string }) => e.action);
+    expect(mine).toEqual(expect.arrayContaining(["category.created", "category.updated", "category.deleted"]));
+    expect(log.body.data[0].actor.id).toBe(admin.user.id);
+
+    expect((await as(mehta.token).get("/audit-logs")).status).toBe(403);
+    expect((await as(rahul.token).get("/audit-logs")).status).toBe(403);
+  });
+});
