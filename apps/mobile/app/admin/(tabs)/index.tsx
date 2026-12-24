@@ -1,16 +1,24 @@
 import { Text, View } from "react-native";
 import { router } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, CalendarCheck, GraduationCap, UserRoundCheck, Users } from "lucide-react-native";
+import { BarChart3, BookOpen, CalendarCheck, CalendarDays, GraduationCap, Settings, UserRoundCheck, Users } from "lucide-react-native";
 import { colors, tones } from "@learnova/design-tokens";
 import { BarChart } from "@/components/bar-chart";
 import { CourseIcon } from "@/components/icons";
 import { HomeActions } from "@/components/home-actions";
 import { QueryView, Screen } from "@/components/screen";
+import { Shortcuts } from "@/components/shortcuts";
 import { Body, Card, Empty, IconTile, Muted, ProgressBar, Row, SectionHeader, StatTile } from "@/components/ui";
 import { api } from "@/lib/api";
 import { formatShortDate, greetingFor, humanize, toneOf } from "@/lib/format";
 import { useMe } from "@/lib/session";
+
+const shortcuts = [
+  { href: "/admin/enrollments", label: "Enrollments", icon: UserRoundCheck, tone: tones.success },
+  { href: "/admin/reports", label: "Reports", icon: BarChart3, tone: tones.primary },
+  { href: "/admin/calendar", label: "Calendar", icon: CalendarDays, tone: tones.info },
+  { href: "/admin/settings", label: "Settings", icon: Settings, tone: tones.warning },
+] as const;
 
 export default function AdminHome() {
   const me = useMe();
@@ -50,7 +58,9 @@ export default function AdminHome() {
               </Card>
             </View>
 
-            <SectionHeader title="New enrollments" />
+            <Shortcuts items={shortcuts} />
+
+            <SectionHeader title="New enrollments" action="Manage" onAction={() => router.push("/admin/enrollments")} />
             <Card>
               <BarChart data={d.enrollmentTrend.map((m) => ({ label: m.label, value: m.count }))} max={Math.max(1, ...d.enrollmentTrend.map((m) => m.count))} color={colors.info} />
             </Card>
