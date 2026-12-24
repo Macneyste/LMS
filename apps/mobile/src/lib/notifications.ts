@@ -6,6 +6,7 @@ import * as Notifications from "expo-notifications";
 import { router } from "expo-router";
 import { api } from "./api";
 import { platform } from "./auth";
+import { mobileHref } from "./links";
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -43,7 +44,8 @@ export function usePushNotifications(userId: string | null | undefined, segment:
     registerForPush().catch(() => undefined);
     const sub = Notifications.addNotificationResponseReceivedListener((response) => {
       const link = response.notification.request.content.data?.link;
-      if (typeof link === "string" && link.startsWith("/") && segment) router.push(`/${segment}${link}` as never);
+      const href = typeof link === "string" && segment ? mobileHref(segment, link) : null;
+      router.push((href ?? (segment ? `/${segment}/notifications` : "/")) as never);
     });
     return () => sub.remove();
   }, [userId, segment]);
