@@ -1,0 +1,36 @@
+# Internal preview builds of the mobile app with EAS Build. Manual only, and
+# never submits to the App Store or Google Play: store releases need explicit
+# sign-off and are done by a maintainer with `eas submit`.
+name: Mobile preview build
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Platform to build
+        type: choice
+        options: [android, ios, all]
+        default: android
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck -w @learnova/mobile
+      - run: npm test -w @learnova/mobile -- --ci
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: EAS preview build
+        working-directory: apps/mobile
+        run: eas build --profile preview --platform ${{ inputs.platform }} --non-interactive --no-wait
