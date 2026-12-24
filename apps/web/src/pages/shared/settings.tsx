@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
-import { Bell, ChevronRight, CircleHelp, KeyRound, LogOut, Mail, Monitor, Settings2, ShieldCheck, Smartphone, Trophy, UserRound, type LucideIcon } from "lucide-react";
+import { Bell, ChevronRight, CircleHelp, KeyRound, LogOut, Mail, Monitor, ScrollText, Settings2, ShieldCheck, Smartphone, Trophy, UserRound, type LucideIcon } from "lucide-react";
 import { NOTIFICATION_TYPES, type NotificationType } from "@learnova/constants";
 import { profileUpdateSchema } from "@learnova/validation";
 import { PageHeader } from "@/components/layout/page-header";
@@ -42,7 +42,10 @@ function sections(segment: RoleSegment): Section[] {
     { key: "privacy", label: "Privacy", description: "Control what others can see", href: `${base}/privacy`, icon: ShieldCheck, tone: "bg-success-light text-success-600" },
   ];
   if (segment === "student") list.push({ key: "achievements", label: "Achievements", description: "Badges you have earned", href: "/student/achievements", icon: Trophy, tone: "bg-warning-light text-warning-600" });
-  if (segment === "admin") list.push({ key: "platform", label: "Platform Settings", description: "Institution, grading, attendance and security", href: `${base}/platform`, icon: Settings2, tone: "bg-primary-light text-primary" });
+  if (segment === "admin") {
+    list.push({ key: "platform", label: "Platform Settings", description: "Institution, grading, attendance and security", href: `${base}/platform`, icon: Settings2, tone: "bg-primary-light text-primary" });
+    list.push({ key: "audit", label: "Audit Log", description: "Sign-ins, account changes and exports", href: `${base}/audit-log`, icon: ScrollText, tone: "bg-info-light text-info" });
+  }
   list.push({ key: "help", label: "Help & Support", description: "FAQs and contact support", href: `${base}/help`, icon: CircleHelp, tone: "bg-danger-light text-danger" });
   return list;
 }
