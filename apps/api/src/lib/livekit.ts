@@ -60,7 +60,7 @@ export async function createJoinToken(opts: { roomName: string; identity: string
     roomRecord: opts.isHost,
   });
   return {
-    url: env.LIVEKIT_URL!,
+    url: env.LIVEKIT_PUBLIC_URL ?? env.LIVEKIT_URL!,
     token: await at.toJwt(),
     roomName: opts.roomName,
     identity: opts.identity,

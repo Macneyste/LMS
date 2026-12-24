@@ -54,6 +54,8 @@ const schema = z.object({
   STORAGE_DRIVER: z.enum(["s3", "local"]).optional(),
   LOCAL_STORAGE_DIR: z.string().default(".data/uploads"),
   S3_ENDPOINT: optional,
+  /** Host that browsers use for signed URLs, when it differs from S3_ENDPOINT (e.g. Docker networks). */
+  S3_PUBLIC_ENDPOINT: optional,
   S3_REGION: z.string().default("us-east-1"),
   S3_BUCKET: optional,
   S3_ACCESS_KEY: optional,
@@ -67,6 +69,8 @@ const schema = z.object({
   CLAMAV_PORT: z.coerce.number().int().default(3310),
 
   LIVEKIT_URL: optional,
+  /** URL that clients connect to, when it differs from LIVEKIT_URL (which the API uses). */
+  LIVEKIT_PUBLIC_URL: optional,
   LIVEKIT_API_KEY: optional,
   LIVEKIT_API_SECRET: optional,
 

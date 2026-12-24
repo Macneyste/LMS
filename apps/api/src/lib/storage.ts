@@ -32,14 +32,19 @@ export interface StorageDriver {
 const contentDisposition = (filename: string, inline: boolean) =>
   `${inline ? "inline" : "attachment"}; filename*=UTF-8''${encodeURIComponent(filename.replace(/[\r\n"]/g, ""))}`;
 
-class S3Storage implements StorageDriver {
-  readonly name = "s3" as const;
-  private client = new S3Client({
+const s3Client = (endpoint: string | undefined) =>
+  new S3Client({
     region: env.S3_REGION,
-    endpoint: env.S3_ENDPOINT || undefined,
+    endpoint: endpoint || undefined,
     forcePathStyle: env.S3_FORCE_PATH_STYLE,
     credentials: { accessKeyId: env.S3_ACCESS_KEY!, secretAccessKey: env.S3_SECRET_KEY! },
   });
+
+class S3Storage implements StorageDriver {
+  readonly name = "s3" as const;
+  private client = s3Client(env.S3_ENDPOINT);
+  /** Signs URLs for the host browsers reach; the signature covers the host name. */
+  private signer = env.S3_PUBLIC_ENDPOINT ? s3Client(env.S3_PUBLIC_ENDPOINT) : this.client;
 
   async putFile(key: string, path: string, mimeType: string, size: number) {
     await this.client.send(new PutObjectCommand({ Bucket: env.S3_BUCKET, Key: key, Body: createReadStream(path), ContentType: mimeType, ContentLength: size, ServerSideEncryption: env.S3_ENDPOINT ? undefined : "AES256" }));
@@ -48,7 +53,7 @@ class S3Storage implements StorageDriver {
   async signedUrl(key: string, opts: { filename: string; mimeType: string; inline: boolean }) {
     const ttl = env.SIGNED_URL_TTL_SECONDS;
     const url = await getSignedUrl(
-      this.client,
+      this.signer,
       new GetObjectCommand({ Bucket: env.S3_BUCKET, Key: key, ResponseContentType: opts.mimeType, ResponseContentDisposition: contentDisposition(opts.filename, opts.inline) }),
       { expiresIn: ttl },
     );
