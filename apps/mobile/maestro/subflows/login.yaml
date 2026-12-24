@@ -1,0 +1,16 @@
+# Sign in with EMAIL and the shared LEARNOVA_PASSWORD. Starts from a fresh app state.
+appId: edu.learnova.app
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Welcome back"
+    timeout: 20000
+- tapOn: "Email"
+- inputText: ${EMAIL}
+- tapOn: "Password"
+- inputText: ${LEARNOVA_PASSWORD}
+- hideKeyboard
+- tapOn:
+    text: "Sign in"
+    role: button

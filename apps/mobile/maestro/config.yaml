@@ -1,0 +1,6 @@
+# Maestro end-to-end flows for the Learnova mobile app.
+# Run against a development build or an EAS preview build:
+#   LEARNOVA_PASSWORD=... maestro test apps/mobile/maestro
+# Accounts come from the seeded development data (see docs/dev-accounts.md).
+flows:
+  - "flows/*"

@@ -1,0 +1,24 @@
+appId: edu.learnova.app
+name: Sign-in validation and wrong password
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Welcome back"
+    timeout: 20000
+- tapOn:
+    text: "Sign in"
+    role: button
+- assertVisible: "Email is required"
+- assertVisible: "Password is required"
+- tapOn: "Email"
+- inputText: "ananya.sharma@learnova.edu"
+- tapOn: "Password"
+- inputText: "definitely-not-the-password"
+- hideKeyboard
+- tapOn:
+    text: "Sign in"
+    role: button
+- extendedWaitUntil:
+    visible: "Invalid email or password.*"
+    timeout: 15000
